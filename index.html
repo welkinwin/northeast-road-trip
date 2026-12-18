@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="北境路书">
+<script>if(/iPhone|Android/i.test(navigator.userAgent)&&!/mobile\.html$|%E6%89%8B%E6%9C%BA%E7%89%88\.html$/.test(location.pathname))location.replace(new URL('mobile.html'+location.search+location.hash,location.href).href)</script>
 <title>东北追凇自驾地图 · 2026.12.18–22</title>
 <style>/* required styles */
 
@@ -695,6 +700,7 @@ h1{font-size:clamp(28px,2.27vw,35px);letter-spacing:1px;font-weight:800;color:#0
 #hero p{margin-top:4px;font-weight:550;letter-spacing:.4px;color:#254868;font-size:15px}
 #hero b{margin:0 5px}
 nav{height:56px;flex:none;justify-content:space-around;border-bottom:1px solid var(--line);padding:0 11px}
+#tripDock{display:flex;flex-direction:column;flex:1;min-height:0}.sheetGrip{display:none}
 nav button{font-weight:600;font-size:15px;color:var(--muted);height:100%;position:relative;padding:0 6px}
 nav button[aria-pressed=true]{color:var(--blue)}
 nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:3px;width:100%;border-radius:4px;background:var(--blue)}
@@ -838,6 +844,30 @@ button:disabled{opacity:.55;cursor:default}
 .dialogActions .primary{padding:0 18px;border-radius:9px;background:var(--blue);color:white;font-weight:650}
 .dialogActions .primary:hover{background:#0b49a7;color:white}
 .dialogActions button[data-action=amapClear]{color:#a44832;border:1px solid #edc7bd;border-radius:9px;padding:0 12px}
+.compareDay{padding:14px 0 18px;border-top:1px solid var(--line)}
+.compareHead{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.compareHead span{font-size:13px;color:var(--muted)}
+.compareHead strong{font-size:18px}
+.fixedRoute{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:9px;background:#edf3fa;padding:9px 11px;margin:6px 0;font-size:13px;color:#3a5671}
+.fixedRoute.active{background:#e8f0fb;color:#124977}
+.fixedRoute span,.fixedRoute small{display:block}.fixedRoute small{font-size:11px;color:#647c94;margin-top:2px}
+.fixedRoute b{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+.amapRouteOption{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;width:100%;margin:8px 0;padding:12px 13px;border:1px solid #d5e1ed;border-radius:11px;background:white;min-height:48px;transition:background .16s,border-color .16s,box-shadow .16s}
+.amapRouteOption:hover{border-color:#7fa9df;background:#f5f9ff}
+.amapRouteOption.selected{border-color:#1b6fd3;background:#eff7ff;box-shadow:0 0 0 2px #1b6fd31a}
+.amapRouteOption .optionTop{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.amapRouteOption .optionTop b{font-size:15px;color:var(--navy)}
+.amapRouteOption .optionTop strong{font-size:14px;color:#0f4e9d;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amapRouteOption .optionMeta{display:flex;flex-wrap:wrap;gap:4px 6px;width:100%;font-style:normal}
+.amapRouteOption .optionMeta em,.amapRouteOption .optionMeta i{font-style:normal;font-size:12px;border-radius:5px;padding:2px 6px;background:#eef2f6;color:#4c6278;white-space:nowrap}
+.amapRouteOption .optionMeta em.faster{background:#e2f5ed;color:#116d52}.amapRouteOption .optionMeta em.slower{background:#fff0df;color:#975112}
+.amapRouteOption .optionRoads{display:block;width:100%;font-size:12px;line-height:1.65;color:#536b80}
+.amapRouteOption .optionTraffic{display:block;width:100%;font-size:12px;color:#355776}
+.amapRouteOption.selected .optionTop b:after{content:"";}
+.compareNote{display:block;font-size:12px;line-height:1.7;color:var(--muted);margin:6px 0 3px}
+.amapRouteLoading,.amapRouteError{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:11px 12px;margin:7px 0;border:1px dashed #cbdbe9;border-radius:9px;color:#3f6383;font-size:13px;background:#f8fbfe}
+.amapRouteError{color:#91452c;border-color:#edc6b8;background:#fff4ed}
+.routePreviewLabel{font-weight:700;color:#a52c61}
 @media(max-width:1180px) and (min-width:801px){#live{top:78px;left:22px;right:auto}}
 dialog{border:0;border-radius:18px;color:var(--navy);width:min(94vw,560px);padding:20px 26px 28px;max-height:84dvh}
 dialog::backdrop{background:#0d223964;backdrop-filter:blur(3px)}
@@ -852,7 +882,7 @@ article a{display:inline-block;margin:6px 12px 3px 0}
   header{padding:0 12px}
   .brand{font-size:17px;gap:7px}.brand svg{width:31px;height:31px}.dates,.actions span{display:none}
   .actions{gap:3px}.actions button{min-width:40px;padding:0 7px;font-size:13px;min-height:38px}
-  main{display:flex;flex-direction:column;height:auto}aside{display:contents}
+  main{display:flex;flex-direction:column;height:auto}aside{display:contents}#tripDock{display:contents}
   #hero{order:0;aspect-ratio:auto;height:92px}
   #hero>svg{width:280px;height:96px;left:auto;right:0;mask-image:linear-gradient(90deg,transparent,#000 35%)}
   #hero>div{left:16px;top:11px}h1{font-size:23px}#hero p{font-size:13px}
@@ -872,6 +902,70 @@ article a{display:inline-block;margin:6px 12px 3px 0}
   #status{left:10px;top:54px;font-size:12px}
   .mark{font-size:12px;zoom:.86}.city{font-size:11px}.shield{font-size:10px}.region{font-size:12px}
   .leaflet-container .leaflet-control-attribution{font-size:9px}.leaflet-bottom.leaflet-left{display:none}
+}
+@media(max-width:800px){
+  body.mobile-app{--sheet-base:36dvh;--app-head:54px;position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#eef3f8}
+  body.mobile-app.drawer-expanded{--sheet-base:calc(100dvh - 84px - env(safe-area-inset-top,0px))}
+  body.mobile-app header{position:fixed;inset:0 0 auto;height:calc(var(--app-head) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;z-index:40}
+  body.mobile-app .brand{font-size:17px;gap:7px}
+  body.mobile-app .actions{gap:2px}
+  body.mobile-app .actions button{min-width:42px;min-height:42px;padding:0 6px}
+  body.mobile-app .actions button:first-child{padding:0 9px}
+  body.mobile-app main{position:fixed;inset:calc(var(--app-head) + env(safe-area-inset-top,0px)) 0 0;display:block;height:auto;width:100%}
+  body.mobile-app aside{display:contents}
+  body.mobile-app #hero{display:none}
+  body.mobile-app #mapArea{position:absolute;inset:0;width:100%;height:auto;min-height:0}
+  body.mobile-app #tripDock{position:fixed;display:flex;flex-direction:column;left:0;right:0;bottom:0;height:calc(var(--sheet-base) + env(safe-area-inset-bottom,0px));min-height:0;z-index:30;background:white;border-radius:22px 22px 0 0;box-shadow:0 -8px 32px #102b4730,0 -1px 0 #d7e3ee;overflow:hidden;transition:height .25s cubic-bezier(.2,.7,.2,1)}
+  body.mobile-app .sheetGrip{display:block;flex:none;padding:0 2px}
+  body.mobile-app .sheetGrip button{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:7px 25px;align-items:center;width:100%;height:40px;min-height:40px;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#516b85;border-radius:16px}
+  body.mobile-app .sheetGrip button:active{cursor:grabbing;background:#f2f6fa}
+  body.mobile-app .gripBar{grid-column:1/-1;grid-row:1;display:block;justify-self:center;width:38px;height:4px;border-radius:4px;background:#b9c9d9}
+  body.mobile-app .gripTitle{grid-column:2;grid-row:2;font-size:12px;font-weight:700;letter-spacing:.4px}
+  body.mobile-app .gripHint{grid-column:3;grid-row:2;justify-self:start;font-size:11px;color:#7b8fa4;margin-left:7px;font-weight:500}
+  body.mobile-app.drawer-expanded .gripHint{font-size:0}
+  body.mobile-app.drawer-expanded .gripHint:after{content:"下滑收起";font-size:11px}
+  body.mobile-app #tripDock nav{order:0;height:45px;flex:none;position:relative;top:auto;z-index:1;padding:0 6px;gap:2px;border-bottom:1px solid #e5edf4}
+  body.mobile-app #tripDock nav button{flex:1;min-width:0;min-height:44px;font-size:13px;height:100%;padding:0 1px;gap:4px;white-space:nowrap}
+  body.mobile-app #tripDock nav button.active{color:var(--blue)}
+  body.mobile-app #panel{order:1;display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 16px calc(22px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  body.mobile-app #panel::-webkit-scrollbar{display:none}
+  body.mobile-app #tools{bottom:calc(var(--sheet-base) + env(safe-area-inset-bottom,0px) + 26px);right:10px;gap:7px}
+  body.mobile-app #tools button{width:41px;height:41px;min-height:41px}
+  body.mobile-app #legend{bottom:calc(var(--sheet-base) + env(safe-area-inset-bottom,0px) + 26px);left:9px;right:60px;max-width:calc(100% - 69px);gap:5px 9px;padding:7px 10px;border-radius:12px;font-size:11px}
+  body.mobile-app #legend button{min-height:28px;font-size:11px}
+  body.mobile-app .leaflet-bottom.leaflet-right{bottom:calc(var(--sheet-base) + env(safe-area-inset-bottom,0px) + 1px)}
+  body.mobile-app .leaflet-bottom.leaflet-left{display:none}
+  body.mobile-app .leaflet-container .leaflet-control-attribution{font-size:9px;padding:0 4px}
+  body.mobile-app .return{top:8px;left:8px;padding:3px;max-width:calc(100% - 16px)}
+  body.mobile-app #live{top:52px;left:8px;font-size:11px;padding:5px 6px 5px 9px;gap:5px}
+  body.mobile-app #live button{width:28px;height:28px;min-height:28px}
+  body.mobile-app .bar{margin:7px 0}
+  body.mobile-app .bar button,.mobile-app .way,.mobile-app .link{min-height:40px}
+  body.mobile-app .way{margin-top:2px}
+  body.mobile-app h2.heading{font-size:22px}
+  body.mobile-app .day{padding:15px 0}
+  body.mobile-app .day strong{font-size:18px}
+  body.mobile-app .day .meta,body.mobile-app .day .sub{font-size:13px}
+  body.mobile-app .modelFold>summary{min-height:40px;line-height:40px}
+  body.mobile-app .compareDay{padding:14px 0 18px}
+  body.mobile-app .fixedRoute{flex-wrap:wrap;font-size:13px}
+  body.mobile-app .amapRouteOption{padding:13px 12px;margin:9px 0}
+  body.mobile-app .amapRouteOption .optionTop{align-items:flex-start}
+  body.mobile-app .amapRouteOption .optionTop b{font-size:15px}
+  body.mobile-app .amapRouteOption .optionTop strong{font-size:13.5px}
+  body.mobile-app .amapRouteOption .optionMeta em,body.mobile-app .amapRouteOption .optionMeta i{font-size:11.5px;white-space:normal}
+  body.mobile-app .amapRouteOption .optionRoads,body.mobile-app .amapRouteOption .optionTraffic{font-size:12px;line-height:1.65}
+  body.mobile-app .amapNotice{padding:11px 12px;font-size:13px}
+  body.mobile-app .amapNotice .way{margin-top:0}
+  body.mobile-app dialog{width:calc(100vw - 24px);max-height:86dvh;padding:18px 20px 24px;border-radius:18px}
+  body.mobile-app .wx{grid-template-columns:25px minmax(0,1fr) auto;gap:8px;font-size:13px}
+  body.mobile-app .wx small{font-size:11px}
+  body.mobile-app .routewx{padding:10px 11px}
+  body.mobile-app .trafficPanel{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.mobile-app #tripDock{transition:none}
+  #live[data-state=loading] .liveDot{animation:none}
 }
 @media print{
   main,header,dialog{display:none!important}#paper{display:block}#paper section{break-before:page}
@@ -928,12 +1022,16 @@ article a{display:inline-block;margin:6px 12px 3px 0}
 <g fill="#b2cddd"><circle cx="14" cy="28" r="3.4"/><circle cx="57" cy="28" r="3.4"/></g>
 </g></svg>
 <div><h1>东北追凇之旅</h1><p>5 天 4 晚 <b>·</b> 约 <strong id="distance"></strong> km</p></div></section>
-    <nav aria-label="行程内容">
-      <button data-tab="plan"><i data-icon="route"></i>每日行程</button>
-      <button data-tab="weather"><i data-icon="cloud"></i>沿途天气</button>
-      <button data-tab="places"><i data-icon="camera"></i>顺路景点</button>
-    </nav>
-    <section id="panel" aria-live="polite"></section>
+    <div id="tripDock">
+      <div class="sheetGrip"><button type="button" id="drawerToggle" data-action="drawerToggle" aria-expanded="false" aria-controls="panel"><span class="gripBar"></span><span class="gripTitle">行程与路线</span><span class="gripHint">上滑展开</span></button></div>
+      <nav aria-label="行程内容">
+        <button data-tab="plan"><i data-icon="route"></i>每日行程</button>
+        <button data-tab="weather"><i data-icon="cloud"></i>沿途天气</button>
+        <button data-tab="routes"><i data-icon="route"></i>路线对比</button>
+        <button data-tab="places"><i data-icon="camera"></i>顺路景点</button>
+      </nav>
+      <section id="panel" aria-live="polite"></section>
+    </div>
   </aside>
   <section id="mapArea" aria-label="行程地图">
     <div id="map"></div>
@@ -1166,10 +1264,12 @@ const WATCH={
 }
 
 const AMAP_ENDPOINT='https://restapi.amap.com/v3/'
+const AMAP_BUILTIN_KEY='1de007cce5f627c542d52d6f40ba917b'
 const AMAP_KEY_STORAGE='northeast-road-trip-amap-key-v1'
 const AMAP_WEATHER_CACHE='northeast-road-trip-amap-weather-v1'
 const AMAP_TRAFFIC_PREF='northeast-road-trip-amap-traffic-v1'
 const amap={key:'',status:'nokey',at:null,error:'',errorType:'',weather:{},loaded:0,cached:false,trafficEnabled:true,traffic:{},trafficPromises:{},weatherToken:0,trafficToken:0}
+const amapRoutes={data:{},promises:{},selection:null,token:0}
 const AMAP_WEATHER_CITIES=[
   ['北京','110000'],['秦皇岛','130300'],['锦州','210700'],['阜新','210900'],
   ['长春','220100'],['吉林','220200'],['沈阳','210100'],['抚顺','210400'],
@@ -1213,7 +1313,8 @@ function amapRequest(path,params){
       const query=new URLSearchParams({...params,key:amap.key,output:'JSON'})
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000)
       try{
-        const response=await fetch(AMAP_ENDPOINT+path+'?'+query,{cache:'no-store',signal:controller.signal})
+        const endpoint=path.startsWith('v5/')?'https://restapi.amap.com/':AMAP_ENDPOINT
+        const response=await fetch(endpoint+path+'?'+query,{cache:'no-store',signal:controller.signal})
         if(!response.ok)throw new Error('高德接口暂时不可用（HTTP '+response.status+'）')
         const data=await response.json()
         if(data.status==='0'&&data.info==='CUQPS_HAS_EXCEEDED_THE_LIMIT'&&attempt<2){
@@ -1235,6 +1336,7 @@ function initAmap(){
   try{
     const saved=localStorage.getItem(AMAP_KEY_STORAGE)||''
     if(/^[a-fA-F0-9]{32}$/.test(saved))amap.key=saved
+    else if(/^[a-fA-F0-9]{32}$/.test(AMAP_BUILTIN_KEY))amap.key=AMAP_BUILTIN_KEY
     amap.trafficEnabled=localStorage.getItem(AMAP_TRAFFIC_PREF)!=='off'
   }catch(error){}
   if(amap.key)loadAmapWeather()
@@ -1242,9 +1344,11 @@ function initAmap(){
 }
 function openAmapDialog(){
   const configured=!!amap.key
+  let savedLocally=false
+  try{savedLocally=!!localStorage.getItem(AMAP_KEY_STORAGE)}catch(error){}
   const stateText=amap.status==='loading'?'正在连接高德…':amap.status==='error'?`连接失败：${escapeAmap(amap.error)}`:(amap.at?`已连接 · 天气数据 ${chinaFetchTime(amap.at)} 获取`:'尚未验证')
-  dialog('高德地图数据',`<div class="callout blue"><b>${icon('key',18)}${configured?'已在本机配置 Key':'连接高德 Web 服务 API'}</b>${configured?`本机凭据尾号 ${escapeAmap(amap.key.slice(-4))}，${stateText}。Key 只保存在当前浏览器中，不会写入公开网页源码。`:'请粘贴你在高德开放平台创建的 Web 服务 API Key。Key 只保存在当前浏览器中，不会写入公开网页源码，也不会存入仓库。'}</div>
-    <form id="amapForm" class="amapform" autocomplete="off"><label for="amapKeyInput">高德 Web 服务 API Key</label><input id="amapKeyInput" name="amapKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${configured?'输入新 Key 可替换当前凭据':'粘贴 32 位 Key'}" aria-describedby="amapError amapHint"><p id="amapHint" class="small">凭据会直接发送给高德 <code>restapi.amap.com</code>。建议使用专用、限额的 Key；不要在公开电脑上保存。</p><p id="amapError" class="formerror" role="alert"></p><div class="dialogActions"><button class="primary" type="submit">${configured?'验证并更新':'保存并获取天气'}</button>${configured?'<button type="button" data-action="amapClear">移除本机 Key</button>':''}</div></form>
+  dialog('高德地图数据',`<div class="callout blue"><b>${icon('key',18)}${configured?'高德数据已连接':'连接高德 Web 服务 API'}</b>${configured?`${savedLocally?'当前浏览器覆盖 Key':'使用网页内置的默认 Key'}（尾号 ${escapeAmap(amap.key.slice(-4))}），${stateText}。可输入新 Key 在本机覆盖默认值。`:'请粘贴你在高德开放平台创建的 Web 服务 API Key。Key 只保存在当前浏览器中。'}</div>
+    <form id="amapForm" class="amapform" autocomplete="off"><label for="amapKeyInput">高德 Web 服务 API Key</label><input id="amapKeyInput" name="amapKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${configured?'输入新 Key 可替换当前默认凭据':'粘贴 32 位 Key'}" aria-describedby="amapError amapHint"><p id="amapHint" class="small">凭据会直接发送给高德 <code>restapi.amap.com</code>。默认 Key 在公开网页中可被查看，请在高德控制台设置额度与告警；本机覆盖值不会写入网页。</p><p id="amapError" class="formerror" role="alert"></p><div class="dialogActions"><button class="primary" type="submit">${configured?'验证并使用此 Key':'保存并获取天气'}</button>${savedLocally?'<button type="button" data-action="amapClear">恢复默认 Key</button>':''}</div></form>
     <h3>接入范围</h3><p>高德天气：实时城市天气与未来 4 天预报。高德交通态势：已开通城市的实时拥堵，会自动查询并画在当前路线的受支持高速段；可在图例或天气页隐藏。</p><p>封路、事故、施工和管制属于高德商业化“交通事件”接口。实测此 Key 返回权限不足，因此不会把普通拥堵显示成封路。逐小时气温、降雪/冻雨风险和结冰提示继续由 Open-Meteo 补充。</p>
     ${link('https://console.amap.com/dev/key/app','高德控制台 · 管理 Key')}`)
   setTimeout(()=>select('#amapKeyInput')?.focus(),30)
@@ -1264,14 +1368,19 @@ async function submitAmapKey(form){
     amap.trafficPromises={}
     amap.weatherToken++
     amap.trafficToken++
+    amapRoutes.token++
+    amapRoutes.data={}
+    amapRoutes.promises={}
+    amapRoutes.selection=null
     try{localStorage.setItem(AMAP_KEY_STORAGE,key)}catch(error){}
     modal.close()
     loadAmapWeather()
   }catch(err){error.textContent='验证未通过：'+err.message;submit.disabled=false}
 }
 function clearAmapKey(){
-  amap.key=''
-  amap.status='nokey'
+  try{localStorage.removeItem(AMAP_KEY_STORAGE)}catch(error){}
+  amap.key=/^[a-fA-F0-9]{32}$/.test(AMAP_BUILTIN_KEY)?AMAP_BUILTIN_KEY:''
+  amap.status=amap.key?'loading':'nokey'
   amap.at=null
   amap.error=''
   amap.weather={}
@@ -1279,9 +1388,13 @@ function clearAmapKey(){
   amap.trafficPromises={}
   amap.weatherToken++
   amap.trafficToken++
-  try{localStorage.removeItem(AMAP_KEY_STORAGE)}catch(error){}
+  amapRoutes.token++
+  amapRoutes.data={}
+  amapRoutes.promises={}
+  amapRoutes.selection=null
   modal.close()
-  syncAmapUI()
+  if(amap.key)loadAmapWeather()
+  else syncAmapUI()
 }
 function amapKind(text){
   if(/雪/.test(text))return 'snow'
@@ -1350,6 +1463,7 @@ async function loadAmapWeather(){
   }
   syncAmapUI()
   if(amap.trafficEnabled&&amap.key)ensureAmapTraffic()
+  if(amap.key&&typeof state!=='undefined'&&state.tab==='routes')ensureAmapRoutes()
 }
 function amapLocationForWatch(watch){
   return AMAP_LOCATIONS.find(item=>watch.name.startsWith(item[0]))
@@ -1536,6 +1650,183 @@ function syncAmapUI(){
     button.classList.toggle('connected',!!amap.key)
   }
   if(typeof render==='function'&&typeof draw==='function'){render();draw(false)}
+}
+const AMAP_ROUTE_POINTS={beijing:[39.907106,116.459702],jinzhou:[41.132377,121.130783],jilin:[43.838391,126.562025],harbin:[45.781843,126.563016],tongliao:[43.624906,122.248813],shenyang:[41.800857,123.407852]}
+function amapRouteTargets(){
+  const east=state.east
+  return [
+    {id:'d1',day:0,origin:'beijing',destination:'jinzhou'},
+    {id:'d2',day:1,origin:'jinzhou',destination:'jilin'},
+    {id:'d3',day:2,origin:'jilin',destination:'harbin'},
+    {id:east?'d4e':'d4w',day:3,origin:'harbin',destination:east?'shenyang':'tongliao'},
+    {id:east?'d5e':'d5w',day:4,origin:east?'shenyang':'tongliao',destination:'beijing'}
+  ]
+}
+function amapClock(seconds){
+  const mins=Math.round(seconds/60)
+  return `${Math.floor(mins/60)} 小时 ${String(mins%60).padStart(2,'0')} 分`
+}
+function amapParseLine(text,limit=Infinity){
+  const line=[]
+  for(const pair of String(text||'').split(';').slice(0,limit)){
+    const parts=pair.split(','),lon=Number(parts[0]),lat=Number(parts[1])
+    if(parts.length!==2||!Number.isFinite(lon)||!Number.isFinite(lat))continue
+    const point=gcjToWgs(lat,lon),last=line.at(-1)
+    if(!last||Math.abs(last[0]-point[0])+Math.abs(last[1]-point[1])>1e-7)line.push(point)
+  }
+  return line
+}
+function normalizeAmapPath(path,index){
+  const line=[],roads=[],traffic=[],tmcs={}
+  for(const step of path.steps||[]){
+    for(const point of amapParseLine(step.polyline)){
+      const last=line.at(-1)
+      if(!last||Math.abs(last[0]-point[0])+Math.abs(last[1]-point[1])>1e-7)line.push(point)
+    }
+    const road=step.road_name
+    if(road&&!roads.includes(road))roads.push(road)
+    for(const item of step.tmcs||[]){
+      const status=item.tmc_status||'未知'
+      tmcs[status]=(tmcs[status]||0)+1
+      const points=amapParseLine(item.tmc_polyline)
+      if(points.length>=2)traffic.push({status,line:points})
+    }
+  }
+  const cost=path.cost||{}
+  return {index,distance:Number(path.distance)||0,duration:Number(cost.duration)||0,tolls:Number(cost.tolls)||0,tollDistance:Number(cost.toll_distance)||0,lights:Number(cost.traffic_lights)||0,restriction:Number(path.restriction)||0,roads,line,traffic,tmcs}
+}
+async function loadAmapRouteTarget(target,force=false){
+  if(!amap.key)return
+  if(!force&&amapRoutes.data[target.id])return
+  if(!force&&amapRoutes.promises[target.id])return amapRoutes.promises[target.id]
+  const token=amapRoutes.token
+  const [oLat,oLon]=wgsToGcj(...AMAP_ROUTE_POINTS[target.origin]),[dLat,dLon]=wgsToGcj(...AMAP_ROUTE_POINTS[target.destination])
+  const job=(async()=>{
+    try{
+      const json=await amapRequest('v5/direction/driving',{origin:oLon.toFixed(6)+','+oLat.toFixed(6),destination:dLon.toFixed(6)+','+dLat.toFixed(6),strategy:'32',show_fields:'cost,tmcs,polyline'})
+      if(token!==amapRoutes.token)return
+      if(json.status!=='1')throw new Error(amapDescription(json))
+      const paths=(json.route?.paths||[]).map(normalizeAmapPath).filter(path=>path.line.length>1)
+      if(!paths.length)throw new Error('高德没有返回可用驾车路线')
+      amapRoutes.data[target.id]={at:Date.now(),paths,error:''}
+    }catch(error){
+      if(token!==amapRoutes.token)return
+      amapRoutes.data[target.id]={at:Date.now(),paths:[],error:error.message||'高德路线查询失败'}
+    }
+  })().finally(()=>{
+    delete amapRoutes.promises[target.id]
+    if(token===amapRoutes.token&&amap.key)syncAmapUI()
+  })
+  amapRoutes.promises[target.id]=job
+  syncAmapUI()
+  return job
+}
+function ensureAmapRoutes(force=false){
+  if(!amap.key||typeof state==='undefined'||state.tab!=='routes')return
+  for(const target of amapRouteTargets()){
+    if(force&&amapRoutes.data[target.id]){delete amapRoutes.data[target.id];delete amapRoutes.selection}
+    if(!amapRoutes.data[target.id]&&!amapRoutes.promises[target.id])loadAmapRouteTarget(target,force)
+  }
+}
+function refreshAmapRoutes(){
+  if(!amap.key){openAmapDialog();return}
+  amapRoutes.token++
+  amapRoutes.data={}
+  amapRoutes.promises={}
+  amapRoutes.selection=null
+  ensureAmapRoutes()
+}
+const tmcColors={畅通:'#138a62',缓行:'#e49116',拥堵:'#d94444',严重拥堵:'#991f36',未知:'#7e8d9c'}
+function tmcCounts(tmcs){
+  return ['畅通','缓行','拥堵','严重拥堵','未知'].filter(status=>tmcs[status]).map(status=>`${status} ${tmcs[status]} 段`).join(' · ')
+}
+function fixedRouteRows(index){
+  const rows=[]
+  if(index===0)rows.push({track:0,label:'固定路书 · 当前方案',active:true})
+  if(index===1){
+    rows.push({track:1,label:'固定路书 · 经阜新、长春',active:!state.shenji})
+    rows.push({track:8,label:'固定路书 · 经沈阳、沈吉高速',active:state.shenji})
+  }
+  if(index===2)rows.push({track:trackId(2),label:`固定路书 · ${state.tiger?'含阿什雾凇、东北虎林园':'含阿什雾凇、直达冰雪大世界'}`,active:true})
+  if(index>=3)rows.push({track:trackId(index),label:'固定路书 · 当前返程方案',active:true})
+  return rows
+}
+function amapRoutesPanel(){
+  if(!amap.key)return `<div class="amapNotice"><span><b>连接高德后查看备选路线</b>路线会由高德实时计算，而不是固定写死。</span><button class="way" data-action="amapSetup">${icon('key',15)}配置高德 Key</button></div>`
+  const targets=amapRouteTargets(),done=targets.filter(target=>amapRoutes.data[target.id]).length
+  let html=`<div class="bar"><span>高德路线规划 · 已返回 ${done}/${targets.length} 天</span><button data-action="amapRoutesRefresh">${icon('refresh',15)}重新查询</button></div>
+  <div class="callout blue"><b>${icon('route')}高德实时算路，与固定路书比一比</b>每天向高德请求推荐路线；距离和耗时来自高德路线 API，会随当前路况变化。点开任一高德方案可在地图预览，深色外轮廓内采用高德返回的分段路况：绿色畅通、橙色缓行、红色拥堵、暗红严重拥堵、灰色未知。预览不替换当前行程，也不改变分时气象风险对应的固定路线。</div>`
+  for(const target of targets){
+    const index=target.day,result=amapRoutes.data[target.id],fixedRows=fixedRouteRows(index),currentTrack=track(index)
+    html+=`<section class="compareDay" data-target="${target.id}"><div class="compareHead"><span>D${index+1} · ${dateOf(index)}</span><strong>${routeName(index)}</strong></div>`
+    for(const row of fixedRows){
+      const r=tracks[row.track]
+      html+=`<div class="fixedRoute ${row.active?'active':''}"><span>${row.label}${row.active?' · 地图当前线':''}<small>OSRM 固定路网里程与不含休息的基准耗时</small></span><b>${Math.round(r.km)} km · ${amapClock(r.minutes*60)}</b></div>`
+    }
+    if(!result){
+      html+=amapRoutes.promises[target.id]?`<div class="amapRouteLoading">${icon('refresh',16)}正在向高德请求驾车方案…</div>`:`<div class="amapRouteLoading">等待查询 <button class="way" data-action="amapRoutesRefresh">查询</button></div>`
+    }else if(!result.paths.length){
+      html+=`<div class="amapRouteError">${escapeAmap(result.error||'高德未返回路线')} <button class="way" data-action="amapRoutesRefresh">重试</button></div>`
+    }else{
+      const minDuration=Math.min(...result.paths.map(path=>path.duration))
+      result.paths.forEach(path=>{
+        const key=target.id+':'+path.index,selected=amapRoutes.selection===key
+        const delta=Math.round((path.duration-currentTrack.minutes*60)/60),vias=path.roads.filter(name=>!/出口|入口|互通/.test(name)).slice(0,7)
+        html+=`<button class="amapRouteOption ${selected?'selected':''}" data-action="amapRoutePreview" data-route-id="${key}" aria-pressed="${selected}">
+          <span class="optionTop"><b>高德方案 ${path.index+1}${path.duration===minDuration?' · 用时最短':''}${selected?' · 已预览':''}</b><strong>${(path.distance/1000).toFixed(1)} km · ${amapClock(path.duration)}</strong></span>
+          <span class="optionMeta"><em class="${delta<0?'faster':'slower'}">${delta===0?'与当前固定线持平':delta<0?`比当前固定线快 ${-delta} 分钟`:`比当前固定线慢 ${delta} 分钟`}</em><i>${path.tolls>0?'过路费约 ¥'+path.tolls:'预计无路费'}</i><i>${path.lights} 个信号灯</i></span>
+          <span class="optionRoads">${vias.length?'途经 '+escapeAmap(vias.join(' → ')):'沿线主要道路'}</span>
+          <span class="optionTraffic">高德当前路况：${escapeAmap(tmcCounts(path.tmcs))}</span>
+        </button>`
+      })
+      html+=`<small class="compareNote">${index===2?'固定线含从吉林市区往返阿什、虎园及松北的游览绕行；高德此卡为吉林市区到哈尔滨的纯驾车对比。':index===1?'高德三条方案可供横向选择；切到“每日行程”Day 2 可设固定路书为沈吉版。':index===3?'高德推荐可能选择与固定路书不同的高速；点击任一方案可直接查看线路和分段路况。':'高德方案耗时包含其当前路况预估，与 OSRM 静态基准并非同一种预测口径。'}</small></section>`
+    }
+  }
+  return html
+}
+function currentAmapPreview(){
+  const selected=amapRoutes.selection
+  if(!selected)return null
+  const [id,index]=selected.split(':')
+  if(!amapRouteTargets().some(target=>target.id===id))return null
+  return amapRoutes.data[id]?.paths.find(path=>path.index===Number(index))||null
+}
+function drawAmapRoutePreview(width){
+  if(!amapRoutePaths)return
+  amapRoutePaths.clearLayers()
+  const path=currentAmapPreview()
+  if(!path)return
+  const common={smoothFactor:.1,lineCap:'round',lineJoin:'round'}
+  L.polyline(path.line,{...common,color:'#102e50',weight:width+4.5,opacity:.94,interactive:false}).addTo(amapRoutePaths)
+  L.polyline(path.line,{...common,color:'#f45b93',weight:2.2,opacity:1,interactive:false}).addTo(amapRoutePaths)
+  for(const run of path.traffic){
+    L.polyline(run.line,{...common,color:tmcColors[run.status]||tmcColors.未知,weight:width+.8,opacity:.94,interactive:false}).addTo(amapRoutePaths)
+  }
+}
+function amapRouteLegendHTML(){
+  const path=currentAmapPreview()
+  if(!path)return ''
+  const statuses=[...new Set(path.traffic.map(run=>run.status))]
+  return `<span class="routePreviewLabel">高德规划预览（${amapClock(path.duration)}）</span>`+statuses.map(status=>`<span><i style="--accent:${tmcColors[status]||tmcColors.未知}"></i>${escapeAmap(status)}</span>`).join('')+`<button data-action="amapRouteClose">关闭预览</button>`
+}
+function amapRoutePreview(button){
+  if(!button)return
+  const id=button.dataset.routeId
+  amapRoutes.selection=amapRoutes.selection===id?null:id
+  if(typeof render==='function')render()
+  draw(false)
+  const path=currentAmapPreview()
+  if(path){
+    if(document.body.classList.contains('mobile-app')&&document.body.classList.contains('drawer-expanded'))setDrawer(false)
+    const small=map.getSize().x<570
+    const drawerInset=typeof mapDrawerInset==='function'?mapDrawerInset():0
+    map.fitBounds(L.latLngBounds(path.line),{paddingTopLeft:small?[22,drawerInset?110:65]:[55,100],paddingBottomRight:[small?38:90,(small?62:95)+drawerInset],animate:false,maxZoom:11})
+  }
+}
+function closeAmapRoutePreview(){
+  amapRoutes.selection=null
+  if(typeof render==='function')render()
+  draw(false)
 }
 document.addEventListener('submit',event=>{
   if(event.target?.id==='amapForm'){event.preventDefault();submitAmapKey(event.target)}
@@ -1927,18 +2218,20 @@ function render(){
       const item=plan(index)
       return `<section class="group"><div class="row"><strong>${dateOf(index)}</strong><button data-day="${index}">${routeName(index)}${icon('next',14)}</button></div>${amap.at?amapWeatherRows(index):''}<details class="modelFold" ${amap.at?'':'open'}><summary>分时模型与道路风险 <small>Open-Meteo</small></summary>${weatherRows(index)}${liveSummary(index)}</details>${index===2?`<p>${item.note}</p>${external('rime','吉林市气象台 · 雾凇预报')}`:''}</section>`
     }).join('')
+  }else if(state.tab==='routes'){
+    panel.innerHTML=amapRoutesPanel()
   }else{
     panel.innerHTML=`<div class="bar">沿途备选 · 未计入总里程${fullButton}</div><p class="desc">优先选${state.east?'吉林市松花江边和沈阳中街':'吉林市松花江边和通辽西拉木伦公园'}。周五夜间和周二回京不加景点。</p>`+candidates().map(([index,key,tip,body])=>`<section class="group"><span class="tag">D${index+1}　${tip}</span><div class="row"><strong>${places[key][0]}</strong>${pointButton(key)}</div><p>${body}</p>${pointLink(key)}</section>`).join('')
   }
   panel.scrollTop=0
 }
-const map=L.map('map',{zoomControl:false,attributionControl:false,zoomSnap:.1,zoomDelta:.7,minZoom:5,maxZoom:17,maxBounds:reliefBounds,preferCanvas:true,zoomAnimation:false})
+const map=L.map('map',{zoomControl:false,attributionControl:false,zoomSnap:.1,zoomDelta:.7,minZoom:5,maxZoom:17,maxBounds:document.body.classList.contains('mobile-app')?null:reliefBounds,preferCanvas:true,zoomAnimation:false})
 L.control.attribution({prefix:false}).addTo(map).addAttribution('<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> · OSRM · Natural Earth · AWS Terrain')
 L.control.scale({imperial:false,maxWidth:84}).addTo(map)
 L.imageOverlay(relief,reliefBounds,{interactive:false,pane:'tilePane',zIndex:0}).addTo(map)
 const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,updateWhenIdle:true,keepBuffer:1})
 streets.on('tileerror',()=>{if(map.getZoom()>=9){select('#status').hidden=false;select('#status').textContent='街道底图加载不全，路线仍可查看'}})
-const paths=L.layerGroup().addTo(map),trafficPaths=L.layerGroup().addTo(map),riskPaths=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map)
+const paths=L.layerGroup().addTo(map),trafficPaths=L.layerGroup().addTo(map),amapRoutePaths=L.layerGroup().addTo(map),riskPaths=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map)
 const towns=[
   ['长春',43.88,125.32],['沈阳',41.8,123.43],['赤峰',42.27,118.96],['承德',40.97,117.94],['秦皇岛',39.94,119.60],['松原',45.15,124.82],['天津',39.13,117.2],['大连',38.92,121.61],['阜新',42.01,121.66],['四平',43.16,124.35],['唐山',39.63,118.18],['大庆',46.59,125.1],['五常',44.93,127.16],['哈尔滨',45.77,126.63],['通辽',43.62,122.25],['锦州',41.11,121.13],['吉林市',43.84,126.56],['北京',39.90,116.4],['葫芦岛',40.72,120.84],['盘锦',41.12,122.07],['张家口',40.81,114.88],['辽源',42.89,125.14],['牡丹江',44.55,129.63],['丹东',40.13,124.39],['鞍山',41.11,122.99],['朝阳',41.57,120.45],['保定',38.87,115.47],['齐齐哈尔',47.35,123.92],['白城',45.62,122.84],['白山',41.94,126.41],['铁岭',42.29,123.85],['通化',41.72,125.94],['兴城',40.61,120.72],['康平',42.74,123.33],['双辽',43.52,123.5],['肇源',45.52,125.08],['舒兰',44.41,126.96],['山海关',40.01,119.77],['密云',40.37,116.84],['滦平',40.93,117.33],['宝坻',39.72,117.31],['凌海',41.16,121.36],['义县',41.53,121.24],['北镇',41.60,121.79],['榆树',44.82,126.53],['德惠',44.53,125.71],['开原',42.54,124.03],['新民',42.0,122.83],['辽中',41.52,122.73],['建平',41.4,119.64],['阜新蒙古族自治县',42.07,121.75],['奈曼旗',42.85,120.66],['敖汉旗',42.29,119.92],['平泉',41,118.7],['怀柔',40.32,116.64],['蓟州',40.04,117.4],['伊通',43.35,125.3],['公主岭',43.5,124.82],['农安',44.43,125.18],['法库',42.5,123.4],['彰武',42.39,122.54],['九台',44.15,125.84]
 ]
@@ -1955,6 +2248,7 @@ function focusPoint(key){
   map.closePopup()
   map.setView([lat,lon],13,{animate:false})
   L.popup({maxWidth:245,autoPanPaddingTopLeft:[14,68],autoPanPaddingBottomRight:[30,24]}).setLatLng([lat,lon]).setContent(`<strong>${title}</strong><p>${note}</p>${pointLink(key)}`).openOn(map)
+  if(document.body.classList.contains('mobile-app')&&document.body.classList.contains('drawer-expanded'))setDrawer(false)
   mobileMap()
 }
 function refreshLabels(){
@@ -2084,7 +2378,8 @@ map.on('moveend',refreshLabels)
 function fit(){
   map.closePopup()
   const compact=map.getSize().x<570
-  map.fitBounds(L.latLngBounds(chosen().flatMap(index=>track(index).line)),{paddingTopLeft:compact?[23,65]:[58,98],paddingBottomRight:compact?[46,68]:[98,90],animate:false,maxZoom:11})
+  const drawerInset=typeof mapDrawerInset==='function'?mapDrawerInset():0
+  map.fitBounds(L.latLngBounds(chosen().flatMap(index=>track(index).line)),{paddingTopLeft:compact?[24,drawerInset?110:65]:[58,98],paddingBottomRight:[compact?46:98,(compact?68:90)+drawerInset],animate:false,maxZoom:11})
   refreshLabels()
 }
 function routeRuns(route){
@@ -2131,7 +2426,7 @@ function drawRisks(){
 }
 function updateLegend(){
   const legend=select('#legend'),hasRoutes=live.at&&chosen().some(index=>live.routes[trackId(index)])
-  const traffic=typeof trafficLegendHTML==='function'?trafficLegendHTML():''
+  const traffic=(typeof trafficLegendHTML==='function'?trafficLegendHTML():'')+(typeof amapRouteLegendHTML==='function'?amapRouteLegendHTML():'')
   if(!hasRoutes){
     legend.innerHTML=(state.day<0?`<span><i style="--accent:${colors[0]}"></i>去程</span><span><i style="--accent:${colors[1]}"></i>返程</span><span>${total()} km</span>`:`<span><i style="--accent:${dayColor(state.day)}"></i>${routeName(state.day)}</span><button data-action="all">全程</button>`)+traffic
     return
@@ -2152,6 +2447,7 @@ function updateLegend(){
 function draw(refit=true){
   paths.clearLayers()
   trafficPaths.clearLayers()
+  amapRoutePaths.clearLayers()
   riskPaths.clearLayers()
   const width=map.getSize().x<570?4.5:6
   for(const index of chosen()){
@@ -2164,13 +2460,50 @@ function draw(refit=true){
     })
   }
   if(typeof drawAmapTraffic==='function')drawAmapTraffic(width)
+  if(typeof drawAmapRoutePreview==='function')drawAmapRoutePreview(width)
   updateLegend()
   drawRisks()
   if(refit)fit()
   else refreshLabels()
 }
 function mobileMap(){
+  if(document.body.classList.contains('mobile-app'))return
   if(innerWidth<=800&&!document.body.classList.contains('full'))select('#mapArea').scrollIntoView({block:'start'})
+}
+function mapDrawerInset(){
+  if(!document.body.classList.contains('mobile-app'))return 0
+  const dock=select('#tripDock')
+  return dock?Math.ceil(dock.getBoundingClientRect().height):0
+}
+function setDrawer(expanded){
+  if(!document.body.classList.contains('mobile-app'))return
+  document.body.classList.toggle('drawer-expanded',expanded)
+  const button=select('#drawerToggle')
+  if(button)button.setAttribute('aria-expanded',String(expanded))
+  map.closePopup()
+}
+function initMobileDrawer(){
+  const button=select('#drawerToggle')
+  if(!button)return
+  let startY=null,swiped=false
+  button.addEventListener('pointerdown',event=>{
+    if(!document.body.classList.contains('mobile-app'))return
+    startY=event.clientY
+    swiped=false
+  })
+  button.addEventListener('pointerup',event=>{
+    if(startY===null)return
+    const distance=event.clientY-startY
+    startY=null
+    if(Math.abs(distance)>22){
+      swiped=true
+      setDrawer(distance<0)
+    }
+  })
+  button.addEventListener('pointercancel',()=>{startY=null})
+  button.addEventListener('click',event=>{
+    if(swiped){swiped=false;event.preventDefault();event.stopPropagation()}
+  })
 }
 function showDay(index,tab='plan'){
   state.tab=tab
@@ -2178,6 +2511,7 @@ function showDay(index,tab='plan'){
   render()
   draw()
   if(typeof ensureAmapTraffic==='function')ensureAmapTraffic()
+  if(typeof ensureAmapRoutes==='function')ensureAmapRoutes()
   mobileMap()
 }
 const modal=select('dialog')
@@ -2235,7 +2569,7 @@ function info(){
   dialog('数据来源与使用说明',`<h3>线路与里程</h3><p>按 2026 年 12 月 18 日查询的 OSRM 驾车路网绘制，当前线路共 ${days.reduce((sum,index)=>sum+track(index).line.length,0).toLocaleString('en-US')} 个轨迹点。按北京国贸、各市住宿片区和景区附近道路估算。实际出入口、单行线、施工与酒店位置都会影响里程，出发前用导航核对。</p>
   <p>总览、路网轨迹和行程可离线使用。放大到街道级别后联网加载地图，景点按附近道路或片区标注。可选景点不计入总里程。</p>
   ${link('https://project-osrm.org/','OSRM')}${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors · ODbL')}${link('https://www.naturalearthdata.com/','Natural Earth')}${link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md','Mapzen / AWS Terrain')}${link('https://leafletjs.com/','Leaflet')}
-  <h3>高德地图数据</h3><p>高德 Web 服务 API 提供城市天气实况/未来 4 天预报，以及已开通城市的实时交通态势。高德 Key 由用户在当前浏览器中配置并保存在 localStorage，只发送给 <code>restapi.amap.com</code>，不写入网页、构建产物或 GitHub 仓库。申请和配额以高德开放平台为准。</p><p>实时拥堵来自高德 <code>traffic/status/circle</code>，只覆盖北京、沈阳、长春等官方开放该服务的城市中、所选足迹约 5 公里内的主要道路；它是此时此刻的通行快慢，不是未来预报、降雪或结冰探测，也不能判断封路。高德商业交通事件接口未获授权。</p>${link('https://developer.amap.com/api/webservice/guide/api/weatherinfo','高德天气文档')}${link('https://lbs.amap.com/api/webservice/guide/api/trafficstatus','高德交通态势文档')}
+  <h3>高德地图数据</h3><p>高德 Web 服务 API 提供城市天气实况/未来 4 天预报、当前交通态势和驾车路线规划。网页内置默认 Key，可直接使用；也可在“高德数据”中输入另一把 Key，在本机浏览器中覆盖默认值。公开页面的默认 Key 可被查看，额度和调用风险请在<a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener">高德控制台</a>管理。</p><p>实时拥堵来自高德 <code>traffic/status/circle</code>，只覆盖北京、沈阳、长春等官方开放该服务的城市中、所选足迹约 5 公里内的主要道路。路线对比使用高德驾车规划 2.0 <code>v5/direction/driving</code>：每天返回 3 条推荐路线，距离、耗时、收费、红绿灯和 <code>tmcs</code> 分段路况随查询时路况变化。拥堵是此时此刻的通行快慢，不是未来预报、降雪或结冰探测，也不能判断封路。高德商业交通事件接口未获授权。</p>${link('https://developer.amap.com/api/webservice/guide/api/weatherinfo','高德天气文档')}${link('https://lbs.amap.com/api/webservice/guide/api/trafficstatus','高德交通态势文档')}${link('https://lbs.amap.com/api/webservice/guide/api/newroute','高德路线规划 2.0 文档')}
   <h3>分时模型与结冰风险</h3><p>你每次打开网页或点“刷新风险模型”，浏览器直接向 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 请求最新模型预报：按计划经过时段取温度范围，路线每隔约 40 公里取一个点，比较计划经过时前后约 1 小时的最低气温、降雪、液态降水、天气代码。联网失败时仅回退到本机上次成功获取的缓存并标明时间；没有缓存才显示页面内置的 12 月 18 日上午快照。</p>
   <p>降雪风险＝预报有雪；结冰风险＝预报冻雨或冰冻毛毛雨，或预报有液态降水且气温不高于 1°C。阈值偏保守，风、日照、撒盐和清雪都会改变实际路面，且模型可能偏差。Open-Meteo 是全球天气模型汇总，不是中国气象局逐站实况；封路未接入。雾凇概率仍为吉林市气象台 12 月 17 日 15 时预报，需以当日晨报为准。</p>
   ${link('https://open-meteo.com/en/docs','Open-Meteo 数据说明')}
@@ -2269,7 +2603,7 @@ function toggleMap(){
   map.invalidateSize({animate:false})
   if(map.getZoom()<9)fit()
 }
-const actions={all:()=>showDay(-1),fit,expand:toggleMap,plus:()=>map.zoomIn(),minus:()=>map.zoomOut(),close:()=>modal.close(),safety,info,compare,roadInfo,legs:segments,print:()=>window.print(),refreshWeather:loadLiveWeather,amapSetup:openAmapDialog,amapRefresh:loadAmapWeather,amapClear:clearAmapKey,amapTraffic:toggleAmapTraffic}
+const actions={all:()=>showDay(-1),fit,expand:toggleMap,plus:()=>map.zoomIn(),minus:()=>map.zoomOut(),close:()=>modal.close(),safety,info,compare,roadInfo,legs:segments,print:()=>window.print(),refreshWeather:loadLiveWeather,amapSetup:openAmapDialog,amapRefresh:loadAmapWeather,amapClear:clearAmapKey,amapTraffic:toggleAmapTraffic,amapRoutesRefresh:refreshAmapRoutes,amapRoutePreview,amapRouteClose:closeAmapRoutePreview,drawerToggle:()=>setDrawer(!document.body.classList.contains('drawer-expanded'))}
 document.addEventListener('click',event=>{
   const button=event.target.closest('button')
   if(!button)return
@@ -2278,6 +2612,7 @@ document.addEventListener('click',event=>{
   if(data.day!==undefined)showDay(+data.day)
   if(data.route!==undefined){
     state.east=!!+data.route
+    if(typeof amapRoutes!=='undefined')amapRoutes.selection=null
     showDay(state.day<3?-1:state.day,state.tab)
   }
   if(data.tiger!==undefined){state.tiger=!!+data.tiger;showDay(2)}
@@ -2290,13 +2625,14 @@ document.addEventListener('click',event=>{
     L.popup().setLatLng(coords).setContent(`${ref} ${name||'连接段'} · 约 ${distance} km`).openOn(map)
     mobileMap()
   }
-  if(data.action)actions[data.action]()
+  if(data.action)actions[data.action](button)
 })
 window.addEventListener('beforeprint',printable)
 window.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('full')&&!modal.open)toggleMap()})
 window.addEventListener('resize',()=>{map.invalidateSize();if(map.getZoom()<9)fit()})
 render()
 draw()
+initMobileDrawer()
 loadLiveWeather()
 initAmap()
 
