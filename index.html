@@ -805,6 +805,39 @@ td:first-child,th:first-child{text-align:left}
 button:disabled{opacity:.55;cursor:default}
 #legend{max-width:calc(100% - 112px);flex-wrap:wrap;row-gap:4px}
 #legend i.clear{width:8px;height:8px;border-radius:50%;background:#118b72}
+.actions button.connected{color:#08715d;background:#ecf8f2}
+.amapNotice{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;margin:12px 0;padding:10px 12px;border:1px solid #cbdff2;border-radius:10px;background:#f0f7ff;color:#264e75;font-size:13px;line-height:1.6}
+.amapNotice>span{flex:1 1 210px}
+.amapNotice b{display:block;font-size:13px}
+.amapNotice.loading>span{display:flex;align-items:center;gap:6px}
+.amapNotice.ok{border-color:#bfe0d4;background:#eef9f5;color:#165d50}
+.amapNotice.warning{border-color:#efd6aa;background:#fff7e9;color:#86510d}
+.amapNotice.error{border-color:#efc4b7;background:#fff2ed;color:#8a3c26}
+.amapNotice .way{margin:0}
+.amapwx span,.wx span{min-width:0}
+.wx small{display:block;margin-top:3px;font-size:11px;font-weight:500;line-height:1.45;color:#657a8e}
+.wx b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.modelFold{margin:10px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0}
+.modelFold>summary{cursor:pointer;font-size:13px;font-weight:700;color:#365773;list-style-position:inside;min-height:28px;line-height:28px}
+.modelFold>summary small{font-size:12px;font-weight:500;color:var(--muted);margin-left:5px}
+.modelFold[open]>summary{margin-bottom:8px}
+.trafficNote{color:#365773}
+.trafficPanel{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;margin:12px 0 16px;padding:11px 12px;border:1px solid #cddcea;border-radius:10px;background:#f8fafc;font-size:13px;line-height:1.7}
+.trafficPanel .row{width:100%;justify-content:space-between;gap:8px}
+.trafficPanel b{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.trafficPanel p{margin:2px 0;flex-basis:100%;color:#3a5269}
+.trafficPanel small{flex-basis:100%;color:var(--muted);font-size:12px;line-height:1.65}
+.trafficPanel.muted{color:#526b81;background:#f6f8fa}
+.trafficCount{display:inline-block;border-radius:5px;padding:1px 7px;margin-right:7px;color:white;font-weight:700;font-size:12px}
+.trafficCount.s0{background:#778899}.trafficCount.s1{background:#138a62}.trafficCount.s2{background:#b7730c}.trafficCount.s3{background:#c73737}
+.amapform label{display:block;margin:12px 0 6px;font-weight:700;font-size:14px}
+.amapform input{display:block;width:100%;min-height:46px;padding:8px 12px;border:1px solid #b9cada;border-radius:9px;font:15px ui-monospace,Consolas,monospace;color:var(--navy);background:#fff}
+.amapform input:focus{outline:2px solid #248aff;outline-offset:2px;border-color:#248aff}
+.amapform .formerror{min-height:21px;margin:5px 0;color:#bd3e2f;font-size:13px}
+.dialogActions{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 14px}
+.dialogActions .primary{padding:0 18px;border-radius:9px;background:var(--blue);color:white;font-weight:650}
+.dialogActions .primary:hover{background:#0b49a7;color:white}
+.dialogActions button[data-action=amapClear]{color:#a44832;border:1px solid #edc7bd;border-radius:9px;padding:0 12px}
 @media(max-width:1180px) and (min-width:801px){#live{top:78px;left:22px;right:auto}}
 dialog{border:0;border-radius:18px;color:var(--navy);width:min(94vw,560px);padding:20px 26px 28px;max-height:84dvh}
 dialog::backdrop{background:#0d223964;backdrop-filter:blur(3px)}
@@ -854,6 +887,7 @@ article a{display:inline-block;margin:6px 12px 3px 0}
   <div class="dates"><i data-icon="calendar"></i>2026.12.18 <span>—</span> 12.22</div>
   <div class="actions">
     <button data-action="safety"><i data-icon="shield"></i>出行提醒</button>
+    <button data-action="amapSetup" title="配置高德 Key"><i data-icon="key"></i><span>高德数据</span></button>
     <button data-action="info" aria-label="数据来源" title="数据来源"><i data-icon="info"></i><span>数据来源</span></button>
     <button data-action="print" aria-label="打印行程" title="打印行程"><i data-icon="print"></i><span>打印行程</span></button>
   </div>
@@ -1131,6 +1165,382 @@ const WATCH={
   ]
 }
 
+const AMAP_ENDPOINT='https://restapi.amap.com/v3/'
+const AMAP_KEY_STORAGE='northeast-road-trip-amap-key-v1'
+const AMAP_WEATHER_CACHE='northeast-road-trip-amap-weather-v1'
+const AMAP_TRAFFIC_PREF='northeast-road-trip-amap-traffic-v1'
+const amap={key:'',status:'nokey',at:null,error:'',errorType:'',weather:{},loaded:0,cached:false,trafficEnabled:true,traffic:{},trafficPromises:{},weatherToken:0,trafficToken:0}
+const AMAP_WEATHER_CITIES=[
+  ['北京','110000'],['秦皇岛','130300'],['锦州','210700'],['阜新','210900'],
+  ['长春','220100'],['吉林','220200'],['沈阳','210100'],['抚顺','210400'],
+  ['梅河口','220581'],['五常','230184'],['哈尔滨','230100'],['肇源','230600'],
+  ['松原','220700'],['通辽','150500'],['赤峰','150400'],['承德','130800']
+]
+const AMAP_LOCATIONS=[
+  ['北京','110000','北京'],['秦皇岛','130300','秦皇岛'],['锦州','210700','锦州'],
+  ['阜新','210900','阜新'],['长春','220100','长春'],['吉林市','220200','吉林'],
+  ['沈阳','210100','沈阳'],['抚顺','210400','抚顺'],['清原','210400','抚顺'],['梅河口','220581','梅河口'],
+  ['五常','230184','五常'],['冰雪大世界','230100','哈尔滨'],['哈尔滨','230100','哈尔滨'],
+  ['肇源','230600','肇源'],['松原','220700','松原'],['通辽','150500','通辽'],['赤峰','150400','赤峰'],['承德','130800','承德']
+]
+const AMAP_TRAFFIC_BOUNDS=[
+  {name:'北京',bounds:[115.38,39.38,117.62,41.12]},
+  {name:'沈阳',bounds:[122.72,41.24,123.96,42.25]},
+  {name:'长春',bounds:[125.02,43.68,125.70,44.10]}
+]
+const AMAP_ROUTE_ROADS={
+  0:['京哈高速'],
+  1:['京哈高速','长春绕城高速','珲乌高速'],
+  4:['大广高速','京承高速'],
+  5:['京哈高速','沈阳绕城高速'],
+  6:['京哈高速','沈阳绕城高速'],
+  8:['京哈高速','沈吉高速','沈阳绕城高速']
+}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const escapeAmap=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const signedAmap=value=>String(value).replace('-','−')
+let amapQueue=Promise.resolve(),amapLastCall=0
+function amapDescription(json){
+  const names={INVALID_USER_KEY:'Key 无效，请核对高德 Web 服务 Key',INVALID_USER_SCODE:'高德服务校验未通过',USERKEY_PLAT_NOMATCH:'这个 Key 不是 Web 服务 API 类型',CUQPS_HAS_EXCEEDED_THE_LIMIT:'请求频率超过高德限制',DAILY_QUERY_OVER_LIMIT:'今日高德调用额度已用完',INSUFFICIENT_PRIVILEGES:'此 Key 没有该商业接口的权限',UNKNOWN_ERROR:'高德暂时无法返回数据'}
+  return names[json.info]||json.errmsg||json.info||'高德接口调用失败'
+}
+function amapRequest(path,params){
+  const job=amapQueue.then(async()=>{
+    for(let attempt=0;attempt<3;attempt++){
+      const gap=500-(Date.now()-amapLastCall)
+      if(gap>0)await wait(gap)
+      amapLastCall=Date.now()
+      const query=new URLSearchParams({...params,key:amap.key,output:'JSON'})
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000)
+      try{
+        const response=await fetch(AMAP_ENDPOINT+path+'?'+query,{cache:'no-store',signal:controller.signal})
+        if(!response.ok)throw new Error('高德接口暂时不可用（HTTP '+response.status+'）')
+        const data=await response.json()
+        if(data.status==='0'&&data.info==='CUQPS_HAS_EXCEEDED_THE_LIMIT'&&attempt<2){
+          clearTimeout(timer)
+          await wait(1200)
+          continue
+        }
+        return data
+      }catch(error){
+        if(error.name==='AbortError')throw new Error('高德接口请求超时')
+        throw error
+      }finally{clearTimeout(timer)}
+    }
+  })
+  amapQueue=job.catch(()=>{})
+  return job
+}
+function initAmap(){
+  try{
+    const saved=localStorage.getItem(AMAP_KEY_STORAGE)||''
+    if(/^[a-fA-F0-9]{32}$/.test(saved))amap.key=saved
+    amap.trafficEnabled=localStorage.getItem(AMAP_TRAFFIC_PREF)!=='off'
+  }catch(error){}
+  if(amap.key)loadAmapWeather()
+  else syncAmapUI()
+}
+function openAmapDialog(){
+  const configured=!!amap.key
+  const stateText=amap.status==='loading'?'正在连接高德…':amap.status==='error'?`连接失败：${escapeAmap(amap.error)}`:(amap.at?`已连接 · 天气数据 ${chinaFetchTime(amap.at)} 获取`:'尚未验证')
+  dialog('高德地图数据',`<div class="callout blue"><b>${icon('key',18)}${configured?'已在本机配置 Key':'连接高德 Web 服务 API'}</b>${configured?`本机凭据尾号 ${escapeAmap(amap.key.slice(-4))}，${stateText}。Key 只保存在当前浏览器中，不会写入公开网页源码。`:'请粘贴你在高德开放平台创建的 Web 服务 API Key。Key 只保存在当前浏览器中，不会写入公开网页源码，也不会存入仓库。'}</div>
+    <form id="amapForm" class="amapform" autocomplete="off"><label for="amapKeyInput">高德 Web 服务 API Key</label><input id="amapKeyInput" name="amapKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${configured?'输入新 Key 可替换当前凭据':'粘贴 32 位 Key'}" aria-describedby="amapError amapHint"><p id="amapHint" class="small">凭据会直接发送给高德 <code>restapi.amap.com</code>。建议使用专用、限额的 Key；不要在公开电脑上保存。</p><p id="amapError" class="formerror" role="alert"></p><div class="dialogActions"><button class="primary" type="submit">${configured?'验证并更新':'保存并获取天气'}</button>${configured?'<button type="button" data-action="amapClear">移除本机 Key</button>':''}</div></form>
+    <h3>接入范围</h3><p>高德天气：实时城市天气与未来 4 天预报。高德交通态势：已开通城市的实时拥堵，会自动查询并画在当前路线的受支持高速段；可在图例或天气页隐藏。</p><p>封路、事故、施工和管制属于高德商业化“交通事件”接口。实测此 Key 返回权限不足，因此不会把普通拥堵显示成封路。逐小时气温、降雪/冻雨风险和结冰提示继续由 Open-Meteo 补充。</p>
+    ${link('https://console.amap.com/dev/key/app','高德控制台 · 管理 Key')}`)
+  setTimeout(()=>select('#amapKeyInput')?.focus(),30)
+}
+async function submitAmapKey(form){
+  const input=select('#amapKeyInput'),error=select('#amapError'),submit=form.querySelector('[type=submit]')
+  const key=(input?.value||'').trim()
+  if(!/^[a-fA-F0-9]{32}$/.test(key)){error.textContent='Key 格式应为 32 位字母或数字，请核对是否多复制了空格或说明文字。';input?.focus();return}
+  submit.disabled=true
+  try{
+    const query=new URLSearchParams({key,city:'110000',extensions:'base',output:'JSON'})
+    const test=await fetch(AMAP_ENDPOINT+'weather/weatherInfo?'+query,{cache:'no-store'}).then(response=>response.json())
+    if(test.status!=='1')throw new Error(amapDescription(test))
+    amap.key=key
+    amap.weather={}
+    amap.traffic={}
+    amap.trafficPromises={}
+    amap.weatherToken++
+    amap.trafficToken++
+    try{localStorage.setItem(AMAP_KEY_STORAGE,key)}catch(error){}
+    modal.close()
+    loadAmapWeather()
+  }catch(err){error.textContent='验证未通过：'+err.message;submit.disabled=false}
+}
+function clearAmapKey(){
+  amap.key=''
+  amap.status='nokey'
+  amap.at=null
+  amap.error=''
+  amap.weather={}
+  amap.traffic={}
+  amap.trafficPromises={}
+  amap.weatherToken++
+  amap.trafficToken++
+  try{localStorage.removeItem(AMAP_KEY_STORAGE)}catch(error){}
+  modal.close()
+  syncAmapUI()
+}
+function amapKind(text){
+  if(/雪/.test(text))return 'snow'
+  if(/雨|雷/.test(text))return 'rain'
+  if(/雾|霾|沙|尘/.test(text))return 'haze'
+  if(/阴|云/.test(text))return 'cloud'
+  return 'sun'
+}
+function storeAmapWeather(){
+  try{localStorage.setItem(AMAP_WEATHER_CACHE,JSON.stringify({tag:amap.key.slice(-4),at:amap.at,weather:amap.weather}))}catch(error){}
+}
+function readAmapWeatherCache(){
+  try{
+    const cache=JSON.parse(localStorage.getItem(AMAP_WEATHER_CACHE)||'null')
+    if(cache&&cache.tag===amap.key.slice(-4)&&cache.weather&&Object.keys(cache.weather).length)return cache
+  }catch(error){}
+  return null
+}
+async function loadAmapWeather(){
+  if(!amap.key){syncAmapUI();return}
+  const token=++amap.weatherToken
+  amap.status='loading'
+  amap.error=''
+  amap.errorType=''
+  amap.loaded=0
+  amap.cached=false
+  syncAmapUI()
+  const weather={}
+  let lastError=''
+  for(const [name,adcode] of AMAP_WEATHER_CITIES){
+    if(token!==amap.weatherToken||!amap.key)return
+    try{
+      const json=await amapRequest('weather/weatherInfo',{city:adcode,extensions:'all'})
+      if(json.status!=='1')throw new Error(amapDescription(json))
+      const info=json.forecasts&&json.forecasts[0]
+      if(!info||!Array.isArray(info.casts))throw new Error('高德天气未返回该城市预报')
+      weather[adcode]={name,reportTime:info.reporttime||json.reporttime||'',casts:info.casts.map(cast=>({date:cast.date,dayweather:cast.dayweather,nightweather:cast.nightweather,daytemp:cast.daytemp,nighttemp:cast.nighttemp,daywind:cast.daywind,nightwind:cast.nightwind,daypower:cast.daypower,nightpower:cast.nightpower}))}
+      amap.loaded=Object.keys(weather).length
+    }catch(error){
+      lastError=error.message||'高德天气请求失败'
+      if(/Key 无效|Key 不是|校验未通过/.test(lastError)){amap.errorType='key';break}
+    }
+  }
+  if(token!==amap.weatherToken)return
+  const count=Object.keys(weather).length
+  if(count){
+    amap.weather=weather
+    amap.at=Date.now()
+    amap.status=count===AMAP_WEATHER_CITIES.length?'ready':'partial'
+    amap.error=lastError
+    storeAmapWeather()
+  }else{
+    const cache=readAmapWeatherCache()
+    if(cache){
+      amap.weather=cache.weather
+      amap.at=cache.at
+      amap.status='partial'
+      amap.cached=true
+      amap.error=lastError||'高德天气暂时不可用'
+    }else{
+      amap.weather={}
+      amap.at=null
+      amap.status='error'
+      amap.error=lastError||'高德天气暂时不可用'
+    }
+  }
+  syncAmapUI()
+  if(amap.trafficEnabled&&amap.key)ensureAmapTraffic()
+}
+function amapLocationForWatch(watch){
+  return AMAP_LOCATIONS.find(item=>watch.name.startsWith(item[0]))
+}
+function amapRowsData(index){
+  const group=watchGroup(index),rows=WATCH[group],out=[],seen=new Set()
+  rows.forEach(watch=>{
+    const location=amapLocationForWatch(watch)
+    if(!location)return
+    const date=watch.from.slice(0,10),key=location[1]+date
+    if(seen.has(key))return
+    seen.add(key)
+    const city=amap.weather[location[1]],cast=city?city.casts.find(item=>item.date===date):null
+    out.push({label:location[2],adcode:location[1],date,city,cast})
+  })
+  return out
+}
+function amapWeatherRows(index){
+  return amapRowsData(index).map(({label,city,cast,date})=>{
+    if(!city)return `<div class="wx missing">${icon('cloud')}<span>高德 · ${label}</span><b>等待数据</b></div>`
+    if(!cast)return `<div class="wx missing">${icon('cloud')}<span>高德 · ${label}<small>${Number(date.slice(5,7))} 月 ${Number(date.slice(8))} 日未返回预报</small></span><b>—</b></div>`
+    const weatherText=cast.dayweather===cast.nightweather?cast.dayweather:cast.dayweather+'转'+cast.nightweather
+    const wind=cast.dayweather===cast.nightweather?cast.daywind:cast.nightwind
+    return `<div class="wx amapwx">${icon(amapKind(cast.dayweather+' '+cast.nightweather))}<span>高德 · ${label} · ${escapeAmap(weatherText)}<small>${escapeAmap((city.reportTime||'').slice(11,16))} 发布 · ${escapeAmap(wind)}风 ${escapeAmap(cast.daypower||cast.nightpower)}级</small></span><b>${signedAmap(cast.daytemp)}°～${signedAmap(cast.nighttemp)}°C</b></div>`
+  }).join('')
+}
+function amapNotice(){
+  if(!amap.key)return `<div class="amapNotice"><span><b>高德天气未连接</b>Key 仅保存在你的浏览器里，配置一次即可自动获取。</span><button class="way" data-action="amapSetup">${icon('key',15)}配置高德 Key</button></div>`
+  if(amap.status==='loading')return `<div class="amapNotice loading"><span>${icon('refresh',15)}正在获取高德城市天气预报（${amap.loaded}/${AMAP_WEATHER_CITIES.length}）…</span></div>`
+  if(amap.at)return `<div class="amapNotice ${amap.cached||amap.status==='partial'?'warning':'ok'}"><span><b>高德天气 · ${chinaFetchTime(amap.at)} 获取</b>${amap.cached?'刷新失败，显示上次成功缓存':`${amap.loaded}/${AMAP_WEATHER_CITIES.length} 个城市已更新；发布时间见各城市`}${amap.error?'；'+escapeAmap(amap.error):''}</span><button class="way" data-action="amapRefresh">${icon('refresh',15)}更新高德</button><button class="way" data-action="amapSetup">${icon('key',15)}凭据</button></div>`
+  return `<div class="amapNotice error"><span><b>高德天气获取失败</b>${escapeAmap(amap.error||'请稍后重试')}。下方分时模型仍可使用。</span><button class="way" data-action="amapSetup">${amap.errorType==='key'?'更换 Key':'设置'}</button><button class="way" data-action="amapRefresh">重试</button></div>`
+}
+function amapHeadWeather(index){
+  if(!amap.key||!amap.at)return ''
+  const first=amapRowsData(index)[0]
+  if(!first||!first.cast)return ''
+  return {kind:amapKind(first.cast.dayweather+' '+first.cast.nightweather),temp:`${signedAmap(first.cast.daytemp)}°～${signedAmap(first.cast.nighttemp)}°`}
+}
+function amapPrintWeather(index){
+  return amapRowsData(index).map(({label,city,cast,date})=>{
+    if(!city)return `高德 ${label}：无数据`
+    if(!cast)return `高德 ${label}：${Number(date.slice(5,7))}月${Number(date.slice(8))}日未返回预报`
+    const weatherText=cast.dayweather===cast.nightweather?cast.dayweather:cast.dayweather+'转'+cast.nightweather
+    return `高德 ${label} ${weatherText} ${cast.daytemp}～${cast.nighttemp}°C`
+  }).join('　')
+}
+
+function outOfChina(lon,lat){return lon<72.004||lon>137.8347||lat<0.8293||lat>55.8271}
+function coordDelta(lon,lat){
+  let dx=lon-105,dy=lat-35
+  let dLat=-100+2*dx+3*dy+.2*dy*dy+.1*dx*dy+.2*Math.sqrt(Math.abs(dx))
+  dLat+=(20*Math.sin(6*dx*Math.PI)+20*Math.sin(2*dx*Math.PI))*2/3
+  dLat+=(20*Math.sin(dy*Math.PI)+40*Math.sin(dy/3*Math.PI))*2/3
+  dLat+=(160*Math.sin(dy/12*Math.PI)+320*Math.sin(dy*Math.PI/30))*2/3
+  let dLon=300+dx+2*dy+.1*dx*dx+.1*dx*dy+.1*Math.sqrt(Math.abs(dx))
+  dLon+=(20*Math.sin(6*dx*Math.PI)+20*Math.sin(2*dx*Math.PI))*2/3
+  dLon+=(20*Math.sin(dx*Math.PI)+40*Math.sin(dx/3*Math.PI))*2/3
+  dLon+=(150*Math.sin(dx/12*Math.PI)+300*Math.sin(dx/30*Math.PI))*2/3
+  const a=6378245,e2=.00669342162296594323,radLat=lat/180*Math.PI,magic=1-e2*Math.sin(radLat)**2
+  dLat=dLat*180/((a*(1-e2))/(magic**1.5)*Math.PI)
+  dLon=dLon*180/(a/Math.sqrt(magic)*Math.cos(radLat)*Math.PI)
+  return [dLon,dLat]
+}
+function wgsToGcj(lat,lon){
+  if(outOfChina(lon,lat))return [lat,lon]
+  const [dLon,dLat]=coordDelta(lon,lat)
+  return [lat+dLat,lon+dLon]
+}
+function gcjToWgs(lat,lon){
+  if(outOfChina(lon,lat))return [lat,lon]
+  const [dLon,dLat]=coordDelta(lon,lat)
+  return [2*lat-(lat+dLat),2*lon-(lon+dLon)]
+}
+function haversineMeters(a,b){
+  const rad=Math.PI/180,dy=(b[0]-a[0])*rad,dx=(b[1]-a[1])*rad*Math.cos((a[0]+b[0])/2*rad)
+  return Math.hypot(dy,dx)*6371000
+}
+function trafficCirclesForTrack(trackId){
+  const line=tracks[trackId].line,circles=[];let traveled=0,last=-Infinity
+  line.forEach((point,index)=>{
+    if(index)traveled+=haversineMeters(line[index-1],point)
+    const zone=AMAP_TRAFFIC_BOUNDS.find(item=>point[1]>=item.bounds[0]&&point[1]<=item.bounds[2]&&point[0]>=item.bounds[1]&&point[0]<=item.bounds[3])
+    if(zone&&(last===-Infinity||traveled-last>=7600)){
+      const position=wgsToGcj(point[0],point[1])
+      circles.push({city:zone.name,lat:position[0],lon:position[1]})
+      last=traveled
+    }
+  })
+  return circles
+}
+async function loadTrackTraffic(trackId,force=false){
+  if(!amap.key||!amap.trafficEnabled)return
+  if(!force&&amap.traffic[trackId]&&!amap.trafficPromises[trackId])return
+  if(!force&&amap.trafficPromises[trackId])return
+  const token=amap.trafficToken
+  const job=(async()=>{
+    const circles=trafficCirclesForTrack(trackId),roads=new Map();let errors=0,lastError=''
+    for(const circle of circles){
+      if(token!==amap.trafficToken||!amap.key||!amap.trafficEnabled)break
+      try{
+        const json=await amapRequest('traffic/status/circle',{location:circle.lon.toFixed(6)+','+circle.lat.toFixed(6),radius:'4999',level:'1',extensions:'all'})
+        if(json.status!=='1')throw new Error(amapDescription(json))
+        for(const road of json.trafficinfo?.roads||[]){
+          if(!road.polyline||typeof road.polyline!=='string')continue
+          const name=String(road.name||'未命名道路'),allowed=AMAP_ROUTE_ROADS[trackId]||[]
+          if(!allowed.some(token=>name.includes(token)))continue
+          const line=road.polyline.split(';').map(pair=>pair.split(',').map(Number)).filter(pair=>pair.length===2&&pair.every(Number.isFinite)).map(pair=>gcjToWgs(pair[1],pair[0]))
+          if(line.length<2)continue
+          const status=Number(road.status)||0,direction=String(road.direction||'')
+          const id=[name,direction,line[0].join(','),line.at(-1).join(',')].join('|')
+          roads.set(id,{name,direction,status,speed:road.speed||'',line,at:Date.now(),city:circle.city})
+        }
+      }catch(error){errors++;lastError=error.message||'高德路况请求失败';if(/Key 无效|权限|额度/.test(lastError))break}
+    }
+    if(token!==amap.trafficToken||!amap.key)return
+    amap.traffic[trackId]={at:Date.now(),roads:[...roads.values()],errors,total:circles.length,error:lastError}
+  })().finally(()=>{delete amap.trafficPromises[trackId];if(token===amap.trafficToken&&amap.key)syncAmapUI()})
+  amap.trafficPromises[trackId]=job
+  syncAmapUI()
+  return job
+}
+function ensureAmapTraffic(force=false){
+  if(!amap.key||!amap.trafficEnabled||typeof chosen!=='function')return
+  const ids=[...new Set(chosen().map(trackId))]
+  ids.forEach(id=>{
+    if(force||(!amap.traffic[id]&&!amap.trafficPromises[id]))loadTrackTraffic(id,force)
+  })
+}
+function amapTrafficRoads(){
+  if(!amap.key||!amap.trafficEnabled||typeof chosen!=='function')return []
+  const roads=new Map()
+  for(const id of [...new Set(chosen().map(trackId))]){
+    for(const road of amap.traffic[id]?.roads||[])roads.set([road.name,road.direction,road.line[0].join(','),road.line.at(-1).join(',')].join('|'),road)
+  }
+  return [...roads.values()]
+}
+const trafficColors={0:'#778899',1:'#138a62',2:'#e49116',3:'#d94444'}
+const trafficLabels={0:'未知',1:'畅通',2:'缓行',3:'拥堵'}
+function drawAmapTraffic(width){
+  trafficPaths.clearLayers()
+  if(!amap.key||!amap.trafficEnabled)return
+  for(const road of amapTrafficRoads()){
+    L.polyline(road.line,{color:trafficColors[road.status],weight:Math.max(4,width-.5),opacity:.94,smoothFactor:.15,lineCap:'round',lineJoin:'round'})
+      .bindPopup(`<strong>${escapeAmap(road.name)} · ${trafficLabels[road.status]}</strong><p>${escapeAmap(road.direction)}${road.speed?' · 平均时速 '+escapeAmap(road.speed)+' km/h':''}</p><small>高德交通态势 · ${chinaFetchTime(road.at)} 获取 · 仅当前实时拥堵，不是未来预报或封路通知。</small>`)
+      .addTo(trafficPaths)
+  }
+}
+function trafficLegendHTML(){
+  if(!amap.key||!amap.trafficEnabled)return ''
+  const roads=amapTrafficRoads()
+  if(roads.length){
+    const counts=[0,1,2,3].filter(status=>roads.some(road=>road.status===status))
+    return counts.map(status=>`<span><i style="background:${trafficColors[status]};--accent:${trafficColors[status]}"></i>高德${trafficLabels[status]}</span>`).join('')+`<button data-action="amapTraffic">隐藏路况</button>`
+  }
+  const pending=chosen().some(index=>amap.trafficPromises[trackId(index)])
+  const supported=chosen().some(index=>trafficCirclesForTrack(trackId(index)).length>0)
+  return `<span class="trafficNote">${icon('traffic',14)}${pending?'高德实时拥堵更新中…':supported?'高德路况暂未返回道路数据':'当前路段不在高德实时路况覆盖城市'}</span><button data-action="amapTraffic">${pending?'暂停加载':'隐藏路况'}</button>`
+}
+function amapTrafficPanel(){
+  if(!amap.key)return ''
+  const roads=amapTrafficRoads(),pending=chosen().some(index=>amap.trafficPromises[trackId(index)])
+  if(!amap.trafficEnabled)return `<div class="trafficPanel"><b>${icon('traffic',16)}高德实时拥堵未开启</b><span>只查询当前路况，仅覆盖高德已开通的北京、沈阳、长春等城市。</span><button class="way" data-action="amapTraffic">开启</button></div>`
+  if(!roads.length)return `<div class="trafficPanel ${pending?'':'muted'}"><b>${icon('traffic',16)}高德实时拥堵</b><span>${pending?'正在沿当前路线查询受支持城市的高速路况…':'当前所选路线未返回高德路况，可能不在支持城市或该处未返回数据。'}</span>${pending?'<small>该接口限制较多，首次查询需要数秒。</small>':`<button class="way" data-action="amapTraffic">隐藏路况</button>`}</div>`
+  const time=Math.max(...[...new Set(chosen().map(trackId))].map(id=>amap.traffic[id]?.at||0))
+  const counts=[0,1,2,3].map(status=>[status,roads.filter(road=>road.status===status).length]).filter(item=>item[1])
+  const slowed=roads.filter(road=>road.status>=2).map(road=>road.name+`（${trafficLabels[road.status]}${road.speed?' '+road.speed+' km/h':''}）`)
+  return `<div class="trafficPanel"><div class="row"><b>${icon('traffic',16)}高德实时拥堵 · ${chinaFetchTime(time)} 获取</b><button class="way" data-action="amapTraffic">隐藏</button></div><p>${counts.map(([status,count])=>`<span class="trafficCount s${status}">${trafficLabels[status]} ${count} 段</span>`).join('')}</p><p>${slowed.length?'缓行或拥堵：'+escapeAmap([...new Set(slowed)].slice(0,10).join('、'))+(new Set(slowed).size>10?' 等':'')+'。':'受支持路段暂未返回缓行或拥堵。'}</p><small>仅筛选当前路线上且位于北京、沈阳、长春等高德开放交通态势城市的高速段，其他地区不显示；同路段双向数据供参考。这里是当前通行快慢，不是降雪、路面结冰或封路的确认。</small></div>`
+}
+function toggleAmapTraffic(){
+  if(!amap.key){openAmapDialog();return}
+  amap.trafficEnabled=!amap.trafficEnabled
+  try{localStorage.setItem(AMAP_TRAFFIC_PREF,amap.trafficEnabled?'on':'off')}catch(error){}
+  if(amap.trafficEnabled){
+    // Re-query the visible route on every explicit enable; in-memory data is reused during day/return switching.
+    amap.traffic={}
+    ensureAmapTraffic()
+  }
+  syncAmapUI()
+}
+function syncAmapUI(){
+  const button=select('[data-action="amapSetup"]')
+  if(button){
+    button.title=amap.key?'高德已配置 · 管理凭据与实时路况':'配置高德 Web 服务 Key'
+    button.classList.toggle('connected',!!amap.key)
+  }
+  if(typeof render==='function'&&typeof draw==='function'){render();draw(false)}
+}
+document.addEventListener('submit',event=>{
+  if(event.target?.id==='amapForm'){event.preventDefault();submitAmapKey(event.target)}
+})
+
 const FORECAST_ENDPOINT='https://api.open-meteo.com/v1/forecast'
 const LIVE_CACHE_KEY='northeast-road-trip-weather-v4'
 const LIVE_START='2026-12-18',LIVE_END='2026-12-22'
@@ -1390,7 +1800,9 @@ const symbols={
   snow:'M12 2v20M2 12h20M5 5l14 14M19 5L5 19M9 4l3 2 3-2M9 20l3-2 3 2M4 9l2 3-2 3m16-6-2 3 2 3',
   ice:'M12 2l8.5 5v10L12 22l-8.5-5V7zM8 12h8m-4-4v8m-3-6 6 4m0-4-6 4',
   rain:'M6 15a4 4 0 0 1 0-8 7 7 0 0 1 13 1 4 4 0 0 1 1 7M8 16l-1 4m6-4-1 4m6-4-1 4',
-  refresh:'M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 6M18 18a8 8 0 0 1-13-6'
+  refresh:'M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 6M18 18a8 8 0 0 1-13-6',
+  key:'M15 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0M11 11l-8 8m5-3 2 2m1-5 2 2',
+  traffic:'M5 17h14M4 12a8 8 0 1 1 16 0M10 12a2 2 0 1 1 4 0M12 12V7'
 }
 function icon(key,size=18){
   const color=({sun:'#e88906',haze:'#74889a',moon:'#6c6db0',cloud:'#588fb7',snow:'#068fbe',ice:'#7a36b3',rain:'#397fba'})[key]||'currentColor'
@@ -1469,6 +1881,10 @@ function liveSummary(index){
   return `<div class="routewx">${text}<small>按计划经过路段前后约 1 小时估算${live.cache?' · 显示本机上次成功更新的缓存':''}</small><button class="way" data-action="roadInfo">${icon('shield',15)}官方封路未接入</button></div>`
 }
 function headWeather(index,item){
+  if(typeof amapHeadWeather==='function'){
+    const high=amapHeadWeather(index)
+    if(high)return `${icon(high.kind,16)}${high.temp}C`
+  }
   if(live.at){
     const first=watchRows(index)[0]?.data
     if(first)return `${icon(first.kind,16)}${first.tempBrief}C`
@@ -1492,7 +1908,10 @@ function dayDetail(index){
     <div class="callout blue"><b>${icon('route')}怎么走</b>${item.road}<div><button class="way" data-action="legs">${icon('map',15)}分段看高速</button></div></div>
     <div class="callout"><b>${icon('shield')}${index===2?'雾凇概率 · 12 月 20 日':'出发前留意'}</b>${item.note}${index===2?`<br>${external('rime','更新预报')}`:''}</div>
     ${timeline(index)}${index===2?`${external('booking','冰雪大世界预约说明')}　${external('ice','景区官网')}`:''}
-    <h3>当天沿途天气</h3>${weatherRows(index)}${liveSummary(index)}<p class="small">${item.risk}${index===2?`<br>${external('rime','吉林市气象台 · 查看当日雾凇预报')}`:''}</p>
+    <h3>高德城市天气预报</h3>${amapNotice()}${amap.at?amapWeatherRows(index):''}
+    <h3>分时气温与道路冰雪风险</h3>
+    <details class="modelFold" ${amap.at?'':'open'}><summary>Open-Meteo 分时模型 <small>按计划经过前后约 1 小时</small></summary>${weatherRows(index)}${liveSummary(index)}</details>
+    <p class="small">${item.risk}${index===2?`<br>${external('rime','吉林市气象台 · 查看当日雾凇预报')}`:''}</p>
     <div class="bar">${index?`<button data-day="${index-1}">${icon('prev')}前一天</button>`:fullButton}${index<4?`<button data-day="${index+1}">后一天${icon('next')}</button>`:fullButton}</div>`
 }
 function render(){
@@ -1504,9 +1923,9 @@ function render(){
       <div class="callout"><b>${icon('shield')}今晚先确认能否安全出发</b>预计凌晨 01:30–02:30 到锦州。若单人驾驶，睡足后再走，必要时放弃早市。下雪时先查管制再选返程线。</div>
       <p class="small">按北京国贸起终点估算。点某一天可展开详细时间表，第三天可切换是否去虎园。</p>`:dayDetail(state.day)
   }else if(state.tab==='weather'){
-    panel.innerHTML=`<div class="bar"><span>${liveStatusText()}</span><button data-action="refreshWeather" ${live.status==='loading'?'disabled':''}>${icon('refresh',15)}${live.status==='loading'?'更新中':'立即刷新'}</button></div><div class="callout blue"><b>${icon('cloud')}模型预报，不是官方通行结论</b>每次打开页面会联网获取 Open-Meteo 最新预报，按计划经过时段显示沿途城市温度、降雪及冻雨结冰风险；标“全天”的是当日最低到最高温。官方封路与收费站管制尚未接入，不能把无风险颜色当作已放行。<br>${external('warning','官方气象预警')}　${external('traffic','交通天气')}</div>`+days.map(index=>{
+    panel.innerHTML=`<div class="bar"><span>${liveStatusText()}</span><button data-action="refreshWeather" ${live.status==='loading'?'disabled':''}>${icon('refresh',15)}${live.status==='loading'?'更新中':'刷新风险模型'}</button></div><div class="callout blue"><b>${icon('cloud')}高德天气 + 分时风险模型</b>高德提供城市日预报和受支持城市的实时拥堵；Open-Meteo 补充逐时气温、降雪及冻雨结冰风险。两者都不是官方通行结论，模型无风险颜色不代表已放行。<br>${external('warning','官方气象预警')}　${external('traffic','交通天气')}</div>${amapNotice()}${amapTrafficPanel()}`+days.map(index=>{
       const item=plan(index)
-      return `<section class="group"><div class="row"><strong>${dateOf(index)}</strong><button data-day="${index}">${routeName(index)}${icon('next',14)}</button></div>${weatherRows(index)}${liveSummary(index)}${index===2?`<p>${item.note}</p>${external('rime','吉林市气象台 · 雾凇预报')}`:''}</section>`
+      return `<section class="group"><div class="row"><strong>${dateOf(index)}</strong><button data-day="${index}">${routeName(index)}${icon('next',14)}</button></div>${amap.at?amapWeatherRows(index):''}<details class="modelFold" ${amap.at?'':'open'}><summary>分时模型与道路风险 <small>Open-Meteo</small></summary>${weatherRows(index)}${liveSummary(index)}</details>${index===2?`<p>${item.note}</p>${external('rime','吉林市气象台 · 雾凇预报')}`:''}</section>`
     }).join('')
   }else{
     panel.innerHTML=`<div class="bar">沿途备选 · 未计入总里程${fullButton}</div><p class="desc">优先选${state.east?'吉林市松花江边和沈阳中街':'吉林市松花江边和通辽西拉木伦公园'}。周五夜间和周二回京不加景点。</p>`+candidates().map(([index,key,tip,body])=>`<section class="group"><span class="tag">D${index+1}　${tip}</span><div class="row"><strong>${places[key][0]}</strong>${pointButton(key)}</div><p>${body}</p>${pointLink(key)}</section>`).join('')
@@ -1519,7 +1938,7 @@ L.control.scale({imperial:false,maxWidth:84}).addTo(map)
 L.imageOverlay(relief,reliefBounds,{interactive:false,pane:'tilePane',zIndex:0}).addTo(map)
 const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,updateWhenIdle:true,keepBuffer:1})
 streets.on('tileerror',()=>{if(map.getZoom()>=9){select('#status').hidden=false;select('#status').textContent='街道底图加载不全，路线仍可查看'}})
-const paths=L.layerGroup().addTo(map),riskPaths=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map)
+const paths=L.layerGroup().addTo(map),trafficPaths=L.layerGroup().addTo(map),riskPaths=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map)
 const towns=[
   ['长春',43.88,125.32],['沈阳',41.8,123.43],['赤峰',42.27,118.96],['承德',40.97,117.94],['秦皇岛',39.94,119.60],['松原',45.15,124.82],['天津',39.13,117.2],['大连',38.92,121.61],['阜新',42.01,121.66],['四平',43.16,124.35],['唐山',39.63,118.18],['大庆',46.59,125.1],['五常',44.93,127.16],['哈尔滨',45.77,126.63],['通辽',43.62,122.25],['锦州',41.11,121.13],['吉林市',43.84,126.56],['北京',39.90,116.4],['葫芦岛',40.72,120.84],['盘锦',41.12,122.07],['张家口',40.81,114.88],['辽源',42.89,125.14],['牡丹江',44.55,129.63],['丹东',40.13,124.39],['鞍山',41.11,122.99],['朝阳',41.57,120.45],['保定',38.87,115.47],['齐齐哈尔',47.35,123.92],['白城',45.62,122.84],['白山',41.94,126.41],['铁岭',42.29,123.85],['通化',41.72,125.94],['兴城',40.61,120.72],['康平',42.74,123.33],['双辽',43.52,123.5],['肇源',45.52,125.08],['舒兰',44.41,126.96],['山海关',40.01,119.77],['密云',40.37,116.84],['滦平',40.93,117.33],['宝坻',39.72,117.31],['凌海',41.16,121.36],['义县',41.53,121.24],['北镇',41.60,121.79],['榆树',44.82,126.53],['德惠',44.53,125.71],['开原',42.54,124.03],['新民',42.0,122.83],['辽中',41.52,122.73],['建平',41.4,119.64],['阜新蒙古族自治县',42.07,121.75],['奈曼旗',42.85,120.66],['敖汉旗',42.29,119.92],['平泉',41,118.7],['怀柔',40.32,116.64],['蓟州',40.04,117.4],['伊通',43.35,125.3],['公主岭',43.5,124.82],['农安',44.43,125.18],['法库',42.5,123.4],['彰武',42.39,122.54],['九台',44.15,125.84]
 ]
@@ -1712,8 +2131,9 @@ function drawRisks(){
 }
 function updateLegend(){
   const legend=select('#legend'),hasRoutes=live.at&&chosen().some(index=>live.routes[trackId(index)])
+  const traffic=typeof trafficLegendHTML==='function'?trafficLegendHTML():''
   if(!hasRoutes){
-    legend.innerHTML=state.day<0?`<span><i style="--accent:${colors[0]}"></i>去程</span><span><i style="--accent:${colors[1]}"></i>返程</span><span>${total()} km</span>`:`<span><i style="--accent:${dayColor(state.day)}"></i>${routeName(state.day)}</span><button data-action="all">全程</button>`
+    legend.innerHTML=(state.day<0?`<span><i style="--accent:${colors[0]}"></i>去程</span><span><i style="--accent:${colors[1]}"></i>返程</span><span>${total()} km</span>`:`<span><i style="--accent:${dayColor(state.day)}"></i>${routeName(state.day)}</span><button data-action="all">全程</button>`)+traffic
     return
   }
   const kinds=new Set()
@@ -1724,17 +2144,18 @@ function updateLegend(){
     if(route.iceKm>0)kinds.add('ice')
   }
   if(!kinds.size){
-    legend.innerHTML=`<span><i class="clear"></i>${state.day<0?'所选路线':'当前路线'}模型未报降雪或冻雨</span>${state.day<0?'':`<button data-action="all">全程</button>`}`
+    legend.innerHTML=`<span><i class="clear"></i>${state.day<0?'所选路线':'当前路线'}模型未报降雪或冻雨</span>${state.day<0?'':`<button data-action="all">全程</button>`}`+traffic
     return
   }
-  legend.innerHTML=(kinds.has('snow')?`<span><i style="--accent:${riskColors.snow}"></i>降雪预报</span>`:'')+(kinds.has('ice')?`<span><i style="--accent:${riskColors.ice}"></i>冻雨 / 结冰风险</span>`:'')+(state.day<0?'':`<button data-action="all">全程</button>`)
+  legend.innerHTML=(kinds.has('snow')?`<span><i style="--accent:${riskColors.snow}"></i>降雪预报</span>`:'')+(kinds.has('ice')?`<span><i style="--accent:${riskColors.ice}"></i>冻雨 / 结冰风险</span>`:'')+(state.day<0?'':`<button data-action="all">全程</button>`)+traffic
 }
 function draw(refit=true){
   paths.clearLayers()
+  trafficPaths.clearLayers()
   riskPaths.clearLayers()
+  const width=map.getSize().x<570?4.5:6
   for(const index of chosen()){
     const color=dayColor(index)
-    const width=map.getSize().x<570?4.5:6
     const options={smoothFactor:.15,lineCap:'round',lineJoin:'round'}
     L.polyline(track(index).line,{...options,color:'white',weight:width+3.5,opacity:.95,interactive:false}).addTo(paths)
     L.polyline(track(index).line,{...options,color,weight:width,opacity:.96}).addTo(paths).on('click',event=>{
@@ -1742,6 +2163,7 @@ function draw(refit=true){
       else map.setView(event.latlng,Math.min(16,map.getZoom()+2))
     })
   }
+  if(typeof drawAmapTraffic==='function')drawAmapTraffic(width)
   updateLegend()
   drawRisks()
   if(refit)fit()
@@ -1755,6 +2177,7 @@ function showDay(index,tab='plan'){
   state.day=index
   render()
   draw()
+  if(typeof ensureAmapTraffic==='function')ensureAmapTraffic()
   mobileMap()
 }
 const modal=select('dialog')
@@ -1812,7 +2235,8 @@ function info(){
   dialog('数据来源与使用说明',`<h3>线路与里程</h3><p>按 2026 年 12 月 18 日查询的 OSRM 驾车路网绘制，当前线路共 ${days.reduce((sum,index)=>sum+track(index).line.length,0).toLocaleString('en-US')} 个轨迹点。按北京国贸、各市住宿片区和景区附近道路估算。实际出入口、单行线、施工与酒店位置都会影响里程，出发前用导航核对。</p>
   <p>总览、路网轨迹和行程可离线使用。放大到街道级别后联网加载地图，景点按附近道路或片区标注。可选景点不计入总里程。</p>
   ${link('https://project-osrm.org/','OSRM')}${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors · ODbL')}${link('https://www.naturalearthdata.com/','Natural Earth')}${link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md','Mapzen / AWS Terrain')}${link('https://leafletjs.com/','Leaflet')}
-  <h3>天气如何更新</h3><p>你每次打开网页或点“立即刷新”，浏览器直接向 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 请求最新模型预报：沿途城市按计划时段取温度范围，路线每隔约 40 公里取一个点，比较计划经过时前后约 1 小时的最低气温、降雪、液态降水、天气代码。联网失败时仅回退到本机上次成功获取的缓存并标明时间；没有缓存才显示页面内置的 12 月 18 日上午快照。</p>
+  <h3>高德地图数据</h3><p>高德 Web 服务 API 提供城市天气实况/未来 4 天预报，以及已开通城市的实时交通态势。高德 Key 由用户在当前浏览器中配置并保存在 localStorage，只发送给 <code>restapi.amap.com</code>，不写入网页、构建产物或 GitHub 仓库。申请和配额以高德开放平台为准。</p><p>实时拥堵来自高德 <code>traffic/status/circle</code>，只覆盖北京、沈阳、长春等官方开放该服务的城市中、所选足迹约 5 公里内的主要道路；它是此时此刻的通行快慢，不是未来预报、降雪或结冰探测，也不能判断封路。高德商业交通事件接口未获授权。</p>${link('https://developer.amap.com/api/webservice/guide/api/weatherinfo','高德天气文档')}${link('https://lbs.amap.com/api/webservice/guide/api/trafficstatus','高德交通态势文档')}
+  <h3>分时模型与结冰风险</h3><p>你每次打开网页或点“刷新风险模型”，浏览器直接向 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 请求最新模型预报：按计划经过时段取温度范围，路线每隔约 40 公里取一个点，比较计划经过时前后约 1 小时的最低气温、降雪、液态降水、天气代码。联网失败时仅回退到本机上次成功获取的缓存并标明时间；没有缓存才显示页面内置的 12 月 18 日上午快照。</p>
   <p>降雪风险＝预报有雪；结冰风险＝预报冻雨或冰冻毛毛雨，或预报有液态降水且气温不高于 1°C。阈值偏保守，风、日照、撒盐和清雪都会改变实际路面，且模型可能偏差。Open-Meteo 是全球天气模型汇总，不是中国气象局逐站实况；封路未接入。雾凇概率仍为吉林市气象台 12 月 17 日 15 时预报，需以当日晨报为准。</p>
   ${link('https://open-meteo.com/en/docs','Open-Meteo 数据说明')}
   ${external('forecast','原始概率表')}${external('rime','最新雾凇预报')}${external('warning','气象预警')}${external('traffic','交通天气')}
@@ -1829,11 +2253,11 @@ function printWeather(index){
   return (plan(index).weather||[]).map(([where,sky,temp])=>`${where} ${sky} ${temp}C`).join('　')
 }
 function printable(){
-  const basis=live.at?`${live.cache?'缓存':'模型预报'}获取于 ${chinaFetchTime(live.at)}`:'内置 12 月 18 日快照'
+  const basis=`${amap.at?'高德天气 '+chinaFetchTime(amap.at)+' 获取；':''}${live.at?`Open-Meteo ${live.cache?'缓存':'模型'} ${chinaFetchTime(live.at)} 获取`:'内置 12 月 18 日风险快照'}`
   select('#paper').innerHTML=`<h1>东北追凇之旅 · 2026 年 12 月 18–22 日</h1><p>${total()} km · ${state.east?'京哈线经沈阳':'大广线经通辽'}返京 · 天气${basis} · 正式出行前请核实官方管制与路况</p>`+days.map(index=>{
     const item=plan(index),route=live.routes[trackId(index)]
     const risk=route?`模型风险：降雪预报段约 ${route.snowKm} km，冻雨/结冰风险段约 ${route.iceKm} km；非路面实测，官方封路未接入。`:''
-    return `<${index?'section':'div'}><h2>${dateOf(index)}　${routeName(index)}</h2><p>${Math.round(track(index).km)} km · 含休息约 ${item.hours} 小时</p><p>${item.road}</p><div class="callout">${item.note}</div>${timeline(index)}<p>${printWeather(index)}</p><p>${item.risk} ${risk}</p></${index?'section':'div'}>`
+    return `<${index?'section':'div'}><h2>${dateOf(index)}　${routeName(index)}</h2><p>${Math.round(track(index).km)} km · 含休息约 ${item.hours} 小时</p><p>${item.road}</p><div class="callout">${item.note}</div>${timeline(index)}${amap.at?`<p>高德城市天气：${amapPrintWeather(index)}</p>`:''}<p>分时模型：${printWeather(index)}</p><p>${item.risk} ${risk}</p></${index?'section':'div'}>`
   }).join('')
 }
 function toggleMap(){
@@ -1845,7 +2269,7 @@ function toggleMap(){
   map.invalidateSize({animate:false})
   if(map.getZoom()<9)fit()
 }
-const actions={all:()=>showDay(-1),fit,expand:toggleMap,plus:()=>map.zoomIn(),minus:()=>map.zoomOut(),close:()=>modal.close(),safety,info,compare,roadInfo,legs:segments,print:()=>window.print(),refreshWeather:loadLiveWeather}
+const actions={all:()=>showDay(-1),fit,expand:toggleMap,plus:()=>map.zoomIn(),minus:()=>map.zoomOut(),close:()=>modal.close(),safety,info,compare,roadInfo,legs:segments,print:()=>window.print(),refreshWeather:loadLiveWeather,amapSetup:openAmapDialog,amapRefresh:loadAmapWeather,amapClear:clearAmapKey,amapTraffic:toggleAmapTraffic}
 document.addEventListener('click',event=>{
   const button=event.target.closest('button')
   if(!button)return
@@ -1874,6 +2298,7 @@ window.addEventListener('resize',()=>{map.invalidateSize();if(map.getZoom()<9)fi
 render()
 draw()
 loadLiveWeather()
+initAmap()
 
 </script>
 </body>
