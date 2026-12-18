@@ -1301,7 +1301,7 @@ const escapeAmap=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;'
 const signedAmap=value=>String(value).replace('-','−')
 let amapQueue=Promise.resolve(),amapLastCall=0
 function amapDescription(json){
-  const names={INVALID_USER_KEY:'Key 无效，请核对高德 Web 服务 Key',INVALID_USER_SCODE:'高德服务校验未通过',USERKEY_PLAT_NOMATCH:'这个 Key 不是 Web 服务 API 类型',CUQPS_HAS_EXCEEDED_THE_LIMIT:'请求频率超过高德限制',DAILY_QUERY_OVER_LIMIT:'今日高德调用额度已用完',INSUFFICIENT_PRIVILEGES:'此 Key 没有该商业接口的权限',UNKNOWN_ERROR:'高德暂时无法返回数据'}
+  const names={INVALID_USER_KEY:'Key 无效，请核对高德 Web 服务 Key',INVALID_USER_SCODE:'高德服务校验未通过',USERKEY_PLAT_NOMATCH:'这个 Key 不是 Web 服务 API 类型',CUQPS_HAS_EXCEEDED_THE_LIMIT:'请求频率超过高德限制',DAILY_QUERY_OVER_LIMIT:'今日高德调用额度已用完',USER_DAILY_QUERY_OVER_LIMIT:'高德实时路况今日调用额度已用完',INSUFFICIENT_PRIVILEGES:'此 Key 没有该商业接口的权限',UNKNOWN_ERROR:'高德暂时无法返回数据'}
   return names[json.info]||json.errmsg||json.info||'高德接口调用失败'
 }
 function amapRequest(path,params){
@@ -1337,7 +1337,7 @@ function initAmap(){
     const saved=localStorage.getItem(AMAP_KEY_STORAGE)||''
     if(/^[a-fA-F0-9]{32}$/.test(saved))amap.key=saved
     else if(/^[a-fA-F0-9]{32}$/.test(AMAP_BUILTIN_KEY))amap.key=AMAP_BUILTIN_KEY
-    amap.trafficEnabled=localStorage.getItem(AMAP_TRAFFIC_PREF)!=='off'
+    amap.trafficEnabled=localStorage.getItem(AMAP_TRAFFIC_PREF)==='on'
   }catch(error){}
   if(amap.key)loadAmapWeather()
   else syncAmapUI()
@@ -1349,7 +1349,7 @@ function openAmapDialog(){
   const stateText=amap.status==='loading'?'正在连接高德…':amap.status==='error'?`连接失败：${escapeAmap(amap.error)}`:(amap.at?`已连接 · 天气数据 ${chinaFetchTime(amap.at)} 获取`:'尚未验证')
   dialog('高德地图数据',`<div class="callout blue"><b>${icon('key',18)}${configured?'高德数据已连接':'连接高德 Web 服务 API'}</b>${configured?`${savedLocally?'当前浏览器覆盖 Key':'使用网页内置的默认 Key'}（尾号 ${escapeAmap(amap.key.slice(-4))}），${stateText}。可输入新 Key 在本机覆盖默认值。`:'请粘贴你在高德开放平台创建的 Web 服务 API Key。Key 只保存在当前浏览器中。'}</div>
     <form id="amapForm" class="amapform" autocomplete="off"><label for="amapKeyInput">高德 Web 服务 API Key</label><input id="amapKeyInput" name="amapKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${configured?'输入新 Key 可替换当前默认凭据':'粘贴 32 位 Key'}" aria-describedby="amapError amapHint"><p id="amapHint" class="small">凭据会直接发送给高德 <code>restapi.amap.com</code>。默认 Key 在公开网页中可被查看，请在高德控制台设置额度与告警；本机覆盖值不会写入网页。</p><p id="amapError" class="formerror" role="alert"></p><div class="dialogActions"><button class="primary" type="submit">${configured?'验证并使用此 Key':'保存并获取天气'}</button>${savedLocally?'<button type="button" data-action="amapClear">恢复默认 Key</button>':''}</div></form>
-    <h3>接入范围</h3><p>高德天气：实时城市天气与未来 4 天预报。高德交通态势：已开通城市的实时拥堵，会自动查询并画在当前路线的受支持高速段；可在图例或天气页隐藏。</p><p>封路、事故、施工和管制属于高德商业化“交通事件”接口。实测此 Key 返回权限不足，因此不会把普通拥堵显示成封路。逐小时气温、降雪/冻雨风险和结冰提示继续由 Open-Meteo 补充。</p>
+    <h3>接入范围</h3><p>高德天气：实时城市天气与未来 4 天预报，打开页面即自动更新。高德路线规划：在“路线对比”中按需查询并返回含实时路况的备选路线。独立交通态势图层次默认关闭，以节省每日调用额度；可在图例或天气页手动开启。</p><p>封路、事故、施工和管制属于高德商业化“交通事件”接口。实测此 Key 返回权限不足，因此不会把普通拥堵显示成封路。逐小时气温、降雪/冻雨风险和结冰提示继续由 Open-Meteo 补充。</p>
     ${link('https://console.amap.com/dev/key/app','高德控制台 · 管理 Key')}`)
   setTimeout(()=>select('#amapKeyInput')?.focus(),30)
 }
@@ -1619,6 +1619,8 @@ function trafficLegendHTML(){
     return counts.map(status=>`<span><i style="background:${trafficColors[status]};--accent:${trafficColors[status]}"></i>高德${trafficLabels[status]}</span>`).join('')+`<button data-action="amapTraffic">隐藏路况</button>`
   }
   const pending=chosen().some(index=>amap.trafficPromises[trackId(index)])
+  const unavailable=chosen().map(index=>amap.traffic[trackId(index)]).filter(Boolean).some(result=>/额度/.test(result.error||''))
+  if(unavailable&&!pending)return `<span class="trafficNote">${icon('traffic',14)}高德实时路况今日额度已用完</span>`
   const supported=chosen().some(index=>trafficCirclesForTrack(trackId(index)).length>0)
   return `<span class="trafficNote">${icon('traffic',14)}${pending?'高德实时拥堵更新中…':supported?'高德路况暂未返回道路数据':'当前路段不在高德实时路况覆盖城市'}</span><button data-action="amapTraffic">${pending?'暂停加载':'隐藏路况'}</button>`
 }
@@ -1626,6 +1628,8 @@ function amapTrafficPanel(){
   if(!amap.key)return ''
   const roads=amapTrafficRoads(),pending=chosen().some(index=>amap.trafficPromises[trackId(index)])
   if(!amap.trafficEnabled)return `<div class="trafficPanel"><b>${icon('traffic',16)}高德实时拥堵未开启</b><span>只查询当前路况，仅覆盖高德已开通的北京、沈阳、长春等城市。</span><button class="way" data-action="amapTraffic">开启</button></div>`
+  const quota=chosen().map(index=>amap.traffic[trackId(index)]).filter(Boolean).find(result=>/额度/.test(result.error||''))
+  if(quota&&!pending)return `<div class="trafficPanel muted"><b>${icon('traffic',16)}高德实时路况今日调用额度已用完</b><span>这是高德交通态势接口的独立限额，不代表 Key 失效。路线规划返回的沿线路况仍可在“路线对比”中查看。</span><button class="way" data-action="openRouteCompare">查看高德路线</button></div>`
   if(!roads.length)return `<div class="trafficPanel ${pending?'':'muted'}"><b>${icon('traffic',16)}高德实时拥堵</b><span>${pending?'正在沿当前路线查询受支持城市的高速路况…':'当前所选路线未返回高德路况，可能不在支持城市或该处未返回数据。'}</span>${pending?'<small>该接口限制较多，首次查询需要数秒。</small>':`<button class="way" data-action="amapTraffic">隐藏路况</button>`}</div>`
   const time=Math.max(...[...new Set(chosen().map(trackId))].map(id=>amap.traffic[id]?.at||0))
   const counts=[0,1,2,3].map(status=>[status,roads.filter(road=>road.status===status).length]).filter(item=>item[1])
@@ -1637,8 +1641,7 @@ function toggleAmapTraffic(){
   amap.trafficEnabled=!amap.trafficEnabled
   try{localStorage.setItem(AMAP_TRAFFIC_PREF,amap.trafficEnabled?'on':'off')}catch(error){}
   if(amap.trafficEnabled){
-    // Re-query the visible route on every explicit enable; in-memory data is reused during day/return switching.
-    amap.traffic={}
+    // Reuse results already obtained during this page visit; a fresh page opening starts a fresh query.
     ensureAmapTraffic()
   }
   syncAmapUI()
@@ -2569,7 +2572,7 @@ function info(){
   dialog('数据来源与使用说明',`<h3>线路与里程</h3><p>按 2026 年 12 月 18 日查询的 OSRM 驾车路网绘制，当前线路共 ${days.reduce((sum,index)=>sum+track(index).line.length,0).toLocaleString('en-US')} 个轨迹点。按北京国贸、各市住宿片区和景区附近道路估算。实际出入口、单行线、施工与酒店位置都会影响里程，出发前用导航核对。</p>
   <p>总览、路网轨迹和行程可离线使用。放大到街道级别后联网加载地图，景点按附近道路或片区标注。可选景点不计入总里程。</p>
   ${link('https://project-osrm.org/','OSRM')}${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors · ODbL')}${link('https://www.naturalearthdata.com/','Natural Earth')}${link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md','Mapzen / AWS Terrain')}${link('https://leafletjs.com/','Leaflet')}
-  <h3>高德地图数据</h3><p>高德 Web 服务 API 提供城市天气实况/未来 4 天预报、当前交通态势和驾车路线规划。网页内置默认 Key，可直接使用；也可在“高德数据”中输入另一把 Key，在本机浏览器中覆盖默认值。公开页面的默认 Key 可被查看，额度和调用风险请在<a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener">高德控制台</a>管理。</p><p>实时拥堵来自高德 <code>traffic/status/circle</code>，只覆盖北京、沈阳、长春等官方开放该服务的城市中、所选足迹约 5 公里内的主要道路。路线对比使用高德驾车规划 2.0 <code>v5/direction/driving</code>：每天返回 3 条推荐路线，距离、耗时、收费、红绿灯和 <code>tmcs</code> 分段路况随查询时路况变化。拥堵是此时此刻的通行快慢，不是未来预报、降雪或结冰探测，也不能判断封路。高德商业交通事件接口未获授权。</p>${link('https://developer.amap.com/api/webservice/guide/api/weatherinfo','高德天气文档')}${link('https://lbs.amap.com/api/webservice/guide/api/trafficstatus','高德交通态势文档')}${link('https://lbs.amap.com/api/webservice/guide/api/newroute','高德路线规划 2.0 文档')}
+  <h3>高德地图数据</h3><p>高德 Web 服务 API 提供城市天气实况/未来 4 天预报、当前交通态势和驾车路线规划。网页内置默认 Key，可直接使用；也可在“高德数据”中输入另一把 Key，在本机浏览器中覆盖默认值。公开页面的默认 Key 可被查看，额度和调用风险请在<a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener">高德控制台</a>管理。</p><p>独立实时拥堵图层来自高德 <code>traffic/status/circle</code>，默认关闭以避免超额；手动开启后，只覆盖北京、沈阳、长春等官方开放该服务的城市中、所选足迹约 5 公里内的主要道路。路线对比使用高德驾车规划 2.0 <code>v5/direction/driving</code>：每天返回 3 条推荐路线，距离、耗时、收费、红绿灯和 <code>tmcs</code> 分段路况随查询时路况变化，预览时可显示完整路线的实时路况色。拥堵是此时此刻的通行快慢，不是未来预报、降雪或结冰探测，也不能判断封路。高德商业交通事件接口未获授权。</p>${link('https://developer.amap.com/api/webservice/guide/api/weatherinfo','高德天气文档')}${link('https://lbs.amap.com/api/webservice/guide/api/trafficstatus','高德交通态势文档')}${link('https://lbs.amap.com/api/webservice/guide/api/newroute','高德路线规划 2.0 文档')}
   <h3>分时模型与结冰风险</h3><p>你每次打开网页或点“刷新风险模型”，浏览器直接向 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 请求最新模型预报：按计划经过时段取温度范围，路线每隔约 40 公里取一个点，比较计划经过时前后约 1 小时的最低气温、降雪、液态降水、天气代码。联网失败时仅回退到本机上次成功获取的缓存并标明时间；没有缓存才显示页面内置的 12 月 18 日上午快照。</p>
   <p>降雪风险＝预报有雪；结冰风险＝预报冻雨或冰冻毛毛雨，或预报有液态降水且气温不高于 1°C。阈值偏保守，风、日照、撒盐和清雪都会改变实际路面，且模型可能偏差。Open-Meteo 是全球天气模型汇总，不是中国气象局逐站实况；封路未接入。雾凇概率仍为吉林市气象台 12 月 17 日 15 时预报，需以当日晨报为准。</p>
   ${link('https://open-meteo.com/en/docs','Open-Meteo 数据说明')}
@@ -2603,7 +2606,7 @@ function toggleMap(){
   map.invalidateSize({animate:false})
   if(map.getZoom()<9)fit()
 }
-const actions={all:()=>showDay(-1),fit,expand:toggleMap,plus:()=>map.zoomIn(),minus:()=>map.zoomOut(),close:()=>modal.close(),safety,info,compare,roadInfo,legs:segments,print:()=>window.print(),refreshWeather:loadLiveWeather,amapSetup:openAmapDialog,amapRefresh:loadAmapWeather,amapClear:clearAmapKey,amapTraffic:toggleAmapTraffic,amapRoutesRefresh:refreshAmapRoutes,amapRoutePreview,amapRouteClose:closeAmapRoutePreview,drawerToggle:()=>setDrawer(!document.body.classList.contains('drawer-expanded'))}
+const actions={all:()=>showDay(-1),fit,expand:toggleMap,plus:()=>map.zoomIn(),minus:()=>map.zoomOut(),close:()=>modal.close(),safety,info,compare,roadInfo,legs:segments,print:()=>window.print(),refreshWeather:loadLiveWeather,amapSetup:openAmapDialog,amapRefresh:loadAmapWeather,amapClear:clearAmapKey,amapTraffic:toggleAmapTraffic,amapRoutesRefresh:refreshAmapRoutes,amapRoutePreview,amapRouteClose:closeAmapRoutePreview,openRouteCompare:()=>showDay(-1,'routes'),drawerToggle:()=>setDrawer(!document.body.classList.contains('drawer-expanded'))}
 document.addEventListener('click',event=>{
   const button=event.target.closest('button')
   if(!button)return
