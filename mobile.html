@@ -1820,10 +1820,16 @@ function amapRoutePreview(button){
   draw(false)
   const path=currentAmapPreview()
   if(path){
-    if(document.body.classList.contains('mobile-app')&&document.body.classList.contains('drawer-expanded'))setDrawer(false)
-    const small=map.getSize().x<570
-    const drawerInset=typeof mapDrawerInset==='function'?mapDrawerInset():0
-    map.fitBounds(L.latLngBounds(path.line),{paddingTopLeft:small?[22,drawerInset?110:65]:[55,100],paddingBottomRight:[small?38:90,(small?62:95)+drawerInset],animate:false,maxZoom:11})
+    const collapsing=document.body.classList.contains('mobile-app')&&document.body.classList.contains('drawer-expanded')
+    if(collapsing)setDrawer(false)
+    const fitPreview=()=>{
+      if(amapRoutes.selection!==id)return
+      const small=map.getSize().x<570
+      const drawerInset=typeof mapDrawerInset==='function'?mapDrawerInset():0
+      map.fitBounds(L.latLngBounds(path.line),{paddingTopLeft:small?[22,drawerInset?110:65]:[55,100],paddingBottomRight:[small?38:90,(small?62:95)+drawerInset],animate:false,maxZoom:11})
+    }
+    if(collapsing)setTimeout(fitPreview,300)
+    else fitPreview()
   }
 }
 function closeAmapRoutePreview(){
